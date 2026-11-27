@@ -2,7 +2,7 @@
   "name": "Tanuki_Atlyss",
   "version_number": "3.0.0",
   "website_url": "https://github.com/TimofeyTanuki/Tanuki.Atlyss",
-  "description": "A plugin framework for the ATLYSS. Localization, commands, networking, patching, and more.",
+  "description": "Plugin framework for ATLYSS. Localization, commands, networking, patching, and more.",
   "dependencies":
   [
     "BepInEx-BepInExPack-5.4.2305"
