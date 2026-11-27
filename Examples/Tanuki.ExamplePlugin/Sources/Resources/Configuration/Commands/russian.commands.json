@@ -1,0 +1,10 @@
+{
+  "Tanuki.ExamplePlugin.Commands.DirectMessage": {
+    "Names": [
+      "directmessage",
+      "dm"
+    ],
+    "Help": "Отправить личное сообщение.",
+    "Syntax": "<игрок> <сообщение>"
+  }
+}

@@ -1,0 +1,7 @@
+{
+  "Commands.DirectMessage.InsufficientArguments": "<color=#e67c7c>Recipient and message not specified.</color>",
+  "Commands.DirectMessage.PlayerNotFound": "<color=#e67c7c>Player not found.</color>",
+  "Commands.DirectMessage.Self": "<color=#e67c7c>Sending messages to yourself isn't possible.</color>",
+  "DirectMessage.Sent": "<color=#e079d4>[DM]</color>[{0}] {1} < {2}",
+  "DirectMessage.Received": "<color=#cc70c1>[DM]</color>[{0}] {1} > {2}"
+}

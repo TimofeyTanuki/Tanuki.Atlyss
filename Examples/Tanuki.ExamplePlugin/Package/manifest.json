@@ -1,0 +1,11 @@
+{
+  "name": "Tanuki_AtlyssExamplePlugin",
+  "version_number": "1.0.0",
+  "website_url": "https://github.com/TimofeyTanuki/Tanuki.Atlyss",
+  "description": "Example plugin.",
+  "dependencies":
+  [
+    "BepInEx-BepInExPack-5.4.2305",
+    "Tanuki-Tanuki_Atlyss-3.0.0"
+  ]
+}

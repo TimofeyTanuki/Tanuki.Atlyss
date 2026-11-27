@@ -1,0 +1,7 @@
+{
+  "Commands.DirectMessage.InsufficientArguments": "<color=#e67c7c>Получатель и сообщение не указаны.</color>",
+  "Commands.DirectMessage.PlayerNotFound": "<color=#e67c7c>Игрок не найден.</color>",
+  "Commands.DirectMessage.Self": "<color=#e67c7c>Отправка сообщений себе невозможна.</color>",
+  "DirectMessage.Sent": "<color=#e079d4>[ЛС]</color>[{0}] {1} < {2}",
+  "DirectMessage.Received": "<color=#cc70c1>[ЛС]</color>[{0}] {1} > {2}"
+}
