@@ -2,4 +2,4 @@
 
 namespace Tanuki.Atlyss.Core.Types.Commands.Callers;
 
-public class Console : ICaller { }
+public sealed class Console : ICaller { }

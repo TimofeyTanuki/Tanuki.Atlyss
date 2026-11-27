@@ -2,7 +2,7 @@
 
 namespace Tanuki.Atlyss.Core.Types.Commands.Callers;
 
-public class Player(global::Player player) : ICaller
+public sealed class Player(global::Player instance) : ICaller
 {
-    public global::Player player = player;
+    public global::Player Instance { get; } = instance;
 }

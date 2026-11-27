@@ -240,6 +240,8 @@ public sealed class Commands
         return true;
     }
 
+    public bool RegisterCommand(Type command) => RegisterCommand(command, Utilities.Commands.Hash.Generate(command));
+
     public void RegisterCommand<T>(ulong hash) => RegisterCommand(typeof(T), hash);
 
     public void DeregisterCommand(Type сommandType)
