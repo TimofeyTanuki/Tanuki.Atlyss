@@ -46,7 +46,7 @@ public sealed class ServerHello
     }
 
     public void SendToLobby() =>
-        network.Routers.Packet.SendPacketToLobbyChat(packet);
+        network.Routers.Packets.SendPacketToLobbyChat(packet);
 
     private void SendToPlayer(Player player)
     {

@@ -10,7 +10,7 @@ namespace Tanuki.ExamplePlugin.Commands;
 internal sealed class DirectMessage : ICommand
 {
     private Atlyss.Game.Providers.Player PlayerProvider => Atlyss.Game.Tanuki.Instance.Providers.Player;
-    private Atlyss.Network.Routers.Packets PacketRouter => Atlyss.Network.Tanuki.Instance.Routers.Packet;
+    private Atlyss.Network.Routers.Packets PacketsRouter => Atlyss.Network.Tanuki.Instance.Routers.Packets;
 
     public void Execute(IContext context)
     {
@@ -51,7 +51,7 @@ internal sealed class DirectMessage : ICommand
             Text = message
         };
 
-        PacketRouter.SendPacketToUser(targetSteamId, directMessagePacket, out EResult _);
+        PacketsRouter.SendPacketToUser(targetSteamId, directMessagePacket, out EResult _);
 
         Chat.AddTranslatedMessage("DirectMessage.Sent", targetPlayer.netId, targetPlayer._nickname, message);
     }

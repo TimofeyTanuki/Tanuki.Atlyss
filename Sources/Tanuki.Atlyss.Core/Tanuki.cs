@@ -80,7 +80,7 @@ public sealed class Tanuki
                 registers.Commands,
                 providers.Commands,
                 tanukiNetwork.Providers.SteamLobby,
-                tanukiNetwork.Routers.Packet,
+                tanukiNetwork.Routers.Packets,
                 tanukiGame.Providers.Player
             )
         };
@@ -100,7 +100,7 @@ public sealed class Tanuki
             routers = routers,
             services = new()
             {
-                ServerHello = new(tanukiNetwork, tanukiNetwork.Routers.Packet, tanukiGame.Providers.Player)
+                ServerHello = new(tanukiNetwork, tanukiNetwork.Routers.Packets, tanukiGame.Providers.Player)
             }
         };
 
