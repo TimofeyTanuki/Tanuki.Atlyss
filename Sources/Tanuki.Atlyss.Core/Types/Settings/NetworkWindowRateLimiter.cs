@@ -2,11 +2,11 @@
 
 public sealed class NetworkWindowRateLimiter
 {
-    internal uint bandwidth;
-    internal float window;
+    private uint bandwidth;
+    private float window;
 
-    public uint Bandwidth => bandwidth;
-    public float Window => window;
+    public uint Bandwidth { get => bandwidth; internal set => bandwidth = value; }
+    public float Window { get => window; internal set => window = value; }
 
     internal NetworkWindowRateLimiter()
     {

@@ -2,15 +2,15 @@
 
 public sealed class Network
 {
-    internal ushort steamNetworkMessagePollerBuffer;
-    internal ENetworkRateLimiter rateLimiter;
-    internal bool preventLobbyOwnerRateLimiting;
-    internal NetworkWindowRateLimiter windowRateLimiter;
+    private ushort steamNetworkMessagePollerBuffer;
+    private ENetworkRateLimiter rateLimiter;
+    private bool preventLobbyOwnerRateLimiting;
+    private NetworkWindowRateLimiter windowRateLimiter;
 
-    public ushort SteamNetworkMessagePollerBuffer => steamNetworkMessagePollerBuffer;
-    public ENetworkRateLimiter RateLimiter => rateLimiter;
-    public bool PreventLobbyOwnerRateLimiting => preventLobbyOwnerRateLimiting;
-    public NetworkWindowRateLimiter WindowRateLimiter => windowRateLimiter;
+    public ushort SteamNetworkMessagePollerBuffer { get => steamNetworkMessagePollerBuffer; internal set => steamNetworkMessagePollerBuffer = value; }
+    public ENetworkRateLimiter RateLimiter { get => rateLimiter; internal set => rateLimiter = value; }
+    public bool PreventLobbyOwnerRateLimiting { get => preventLobbyOwnerRateLimiting; internal set => preventLobbyOwnerRateLimiting = value; }
+    public NetworkWindowRateLimiter WindowRateLimiter { get => windowRateLimiter; internal set => windowRateLimiter = value; }
 
     internal Network()
     {

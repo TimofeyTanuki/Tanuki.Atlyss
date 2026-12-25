@@ -5,7 +5,7 @@ public sealed class Commands
     public const string DEFAULT_PREFIX = "/";
     public const byte PREFIX_MAX_LENGTH = 4;
 
-    internal string prefix = null!;
+    private string prefix = null!;
 
-    public string Prefix => prefix;
+    public string Prefix { get => prefix; internal set => prefix = value; }
 }

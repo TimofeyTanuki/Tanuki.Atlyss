@@ -67,24 +67,26 @@ internal sealed class Main : Bases.Plugin
         Providers.Settings settingProvider = Tanuki.Instance.Providers.Settings;
         Types.Settings.Network settingProviderNetworkSection = settingProvider.NetworkSection;
 
+        //Network.Tanuki.Instance.Debug = settingProvider.;
+
         Network.Managers.Network networkManager = tanukiNetwork.Managers.Network;
-        networkManager.PreventLobbyOwnerRateLimiting = settingProviderNetworkSection.preventLobbyOwnerRateLimiting;
+        networkManager.PreventLobbyOwnerRateLimiting = settingProviderNetworkSection.PreventLobbyOwnerRateLimiting;
 
         Network.Types.Tanuki.Services tanukiNetworkServices = Network.Tanuki.Instance.Services;
 
-        switch (settingProviderNetworkSection.rateLimiter)
+        switch (settingProviderNetworkSection.RateLimiter)
         {
             case Types.Settings.ENetworkRateLimiter.Disabled:
                 tanukiNetworkServices.RateLimiter = null;
                 break;
             case Types.Settings.ENetworkRateLimiter.Window:
-                Network.Services.WindowRateLimiter windowRateLimiter = new(settingProviderNetworkSection.windowRateLimiter.window, settingProviderNetworkSection.windowRateLimiter.bandwidth);
+                Network.Services.WindowRateLimiter windowRateLimiter = new(settingProviderNetworkSection.WindowRateLimiter.Window, settingProviderNetworkSection.WindowRateLimiter.Bandwidth);
                 tanukiNetworkServices.RateLimiter = windowRateLimiter;
                 break;
         }
 
         Network.Components.SteamNetworkingMessagePoller steamNetworkMessagePoller = networkManager.SteamNetworkMessagesPoller;
-        steamNetworkMessagePoller.MessageBufferSize = settingProviderNetworkSection.steamNetworkMessagePollerBuffer;
+        steamNetworkMessagePoller.MessageBufferSize = settingProviderNetworkSection.SteamNetworkMessagePollerBuffer;
     }
 
     protected override void Load()

@@ -23,7 +23,7 @@ public sealed class Settings
         List<string> languages = [];
 
         byte priority = 0;
-        foreach (string rawString in Configuration.Instance.Language.PreferredLanguages.Value.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        foreach (string rawString in Configuration.Instance.Translations.PreferredLanguages.Value.Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
             Span<char> span = rawString
                 .ToCharArray()
@@ -65,22 +65,22 @@ public sealed class Settings
 
     private void RefreshCommandsSection()
     {
-        commandSection.prefix = Configuration.Instance.Commands.Prefix.Value;
+        commandSection.Prefix = Configuration.Instance.Commands.Prefix.Value;
 
         if (commandSection.Prefix.Length == 0 ||
             commandSection.Prefix.Length > Types.Settings.Commands.PREFIX_MAX_LENGTH)
         {
-            commandSection.prefix = Types.Settings.Commands.DEFAULT_PREFIX;
+            commandSection.Prefix = Types.Settings.Commands.DEFAULT_PREFIX;
             Configuration.Instance.Commands.Prefix.Value = commandSection.Prefix;
         }
     }
 
     private void RefreshNetworkSection()
     {
-        networkSection.windowRateLimiter.window = Configuration.Instance.Network.WindowRateLimiter_Window.Value;
-        networkSection.windowRateLimiter.bandwidth = Configuration.Instance.Network.WindowRateLimiter_Bandwidth.Value;
-        networkSection.preventLobbyOwnerRateLimiting = Configuration.Instance.Network.PreventLobbyOwnerRateLimiting.Value;
-        networkSection.steamNetworkMessagePollerBuffer = Configuration.Instance.Network.SteamNetworkMessagePollerBuffer.Value;
+        networkSection.WindowRateLimiter.Window = Configuration.Instance.Network.WindowRateLimiter_Window.Value;
+        networkSection.WindowRateLimiter.Bandwidth = Configuration.Instance.Network.WindowRateLimiter_Bandwidth.Value;
+        networkSection.PreventLobbyOwnerRateLimiting = Configuration.Instance.Network.PreventLobbyOwnerRateLimiting.Value;
+        networkSection.SteamNetworkMessagePollerBuffer = Configuration.Instance.Network.SteamNetworkMessagePollerBuffer.Value;
     }
 
     internal void Refresh()
