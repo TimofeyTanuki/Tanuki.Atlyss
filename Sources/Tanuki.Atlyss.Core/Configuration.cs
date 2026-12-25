@@ -14,10 +14,10 @@ internal sealed class Configuration
 
     public static void Initialize() => Instance ??= new();
 
-    public void Load(ConfigFile ConfigFile)
+    public void Load(ConfigFile configFile)
     {
-        Language = new Types.Configuration.Translations(ConfigFile);
-        Commands = new Types.Configuration.Commands(ConfigFile);
-        Network = new Types.Configuration.Network(ConfigFile);
+        Language = new Types.Configuration.Translations(configFile);
+        Commands = new Types.Configuration.Commands(configFile);
+        Network = new Types.Configuration.Network(configFile);
     }
 }
