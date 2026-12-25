@@ -17,6 +17,7 @@ namespace Tanuki.Atlyss.Network.Providers.Compression;
 /// Defines the maximum expected size of compressed data.
 /// This value shouldn't be set too high, as reserving a large memory buffer can degrade performance and may be abused in malicious scenarios.
 /// </param>
+[Obsolete("Do not use until the Brotli library provided by Mono has been updated. CVE-2026-111497")]
 public sealed class Brotli(CompressionLevel compressionLevel = CompressionLevel.Fastest, int maxCompressedDataSize = 16384) : ICompressionProvider
 {
     private const int HEADER_SIZE = sizeof(int);
