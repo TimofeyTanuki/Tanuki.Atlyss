@@ -1,7 +1,7 @@
 {
   "Tanuki.Atlyss.Core.Commands.Reload": {
     "Names": [
-      "reload",
+      "treload",
       "tanuki-reload"
     ],
     "Help": "Перезагрузить указанные плагины.",
@@ -9,7 +9,7 @@
   },
   "Tanuki.Atlyss.Core.Commands.Help": {
     "Names": [
-      "help",
+      "thelp",
       "tanuki-help"
     ],
     "Help": "Отобразить список команд плагинов.",

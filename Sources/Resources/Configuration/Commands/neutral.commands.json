@@ -1,7 +1,7 @@
 {
   "Tanuki.Atlyss.Core.Commands.Reload": {
     "Names": [
-      "reload",
+      "treload",
       "tanuki-reload"
     ],
     "Help": "Reload the specified plugins.",
@@ -9,7 +9,7 @@
   },
   "Tanuki.Atlyss.Core.Commands.Help": {
     "Names": [
-      "help",
+      "thelp",
       "tanuki-help"
     ],
     "Help": "Display a list of plugin commands.",
