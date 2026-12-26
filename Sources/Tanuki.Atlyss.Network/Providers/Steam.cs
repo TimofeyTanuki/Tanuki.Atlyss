@@ -15,14 +15,6 @@ public sealed class Steam
     public event Action<LobbyDataUpdate_t>? OnLobbyDataUpdate;
     public event Action<LobbyChatUpdate_t>? OnLobbyChatUpdate;
 
-    private static Callback<SteamRelayNetworkStatus_t> steamRelayNetworkStatus = null!;
-    private static Callback<SteamNetworkingMessagesSessionRequest_t> steamNetworkingMessagesSessionRequest = null!;
-    private static Callback<GameLobbyJoinRequested_t> gameLobbyJoinRequested = null!;
-    private static Callback<LobbyEnter_t> lobbyEnter = null!;
-    private static Callback<LobbyChatMsg_t> lobbyChatMsg = null!;
-    private static Callback<LobbyDataUpdate_t> lobbyDataUpdate = null!;
-    private static Callback<LobbyChatUpdate_t> lobbyChatUpdate = null!;
-
     internal Steam() { }
 
     private void SteamRelayNetworkStatus(SteamRelayNetworkStatus_t steamRelayNetworkStatus) =>
@@ -51,30 +43,14 @@ public sealed class Steam
         if (callbackCreated)
             return;
 
-        steamRelayNetworkStatus = Callback<SteamRelayNetworkStatus_t>.Create(SteamRelayNetworkStatus);
-        steamNetworkingMessagesSessionRequest = Callback<SteamNetworkingMessagesSessionRequest_t>.Create(SteamNetworkingMessagesSessionRequest);
-        gameLobbyJoinRequested = Callback<GameLobbyJoinRequested_t>.Create(GameLobbyJoinRequested);
-        lobbyEnter = Callback<LobbyEnter_t>.Create(LobbyEntered);
-        lobbyChatMsg = Callback<LobbyChatMsg_t>.Create(LobbyChatMessage);
-        lobbyDataUpdate = Callback<LobbyDataUpdate_t>.Create(LobbyDataUpdate);
-        lobbyChatUpdate = Callback<LobbyChatUpdate_t>.Create(LobbyChatUpdate);
+        Callback<SteamRelayNetworkStatus_t>.Create(SteamRelayNetworkStatus);
+        Callback<SteamNetworkingMessagesSessionRequest_t>.Create(SteamNetworkingMessagesSessionRequest);
+        Callback<GameLobbyJoinRequested_t>.Create(GameLobbyJoinRequested);
+        Callback<LobbyEnter_t>.Create(LobbyEntered);
+        Callback<LobbyChatMsg_t>.Create(LobbyChatMessage);
+        Callback<LobbyDataUpdate_t>.Create(LobbyDataUpdate);
+        Callback<LobbyChatUpdate_t>.Create(LobbyChatUpdate);
 
         callbackCreated = true;
-    }
-
-    public void DisposeCallbacks()
-    {
-        if (!callbackCreated)
-            return;
-
-        steamRelayNetworkStatus.Dispose();
-        steamNetworkingMessagesSessionRequest.Dispose();
-        gameLobbyJoinRequested.Dispose();
-        lobbyEnter.Dispose();
-        lobbyChatMsg.Dispose();
-        lobbyDataUpdate.Dispose();
-        lobbyChatUpdate.Dispose();
-
-        callbackCreated = false;
     }
 }
