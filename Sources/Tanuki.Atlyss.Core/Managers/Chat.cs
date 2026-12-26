@@ -3,7 +3,7 @@
 public sealed class Chat
 {
     private readonly Routers.Commands commandRouter;
-    private Game.Providers.Player playerProvider;
+    private readonly Game.Providers.Player playerProvider;
 
     internal Chat(Routers.Commands commandRouter, Game.Providers.Player playerProvider)
     {
