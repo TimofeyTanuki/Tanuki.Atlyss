@@ -1,6 +1,7 @@
 ﻿using Steamworks;
 using System;
 using System.Collections.Generic;
+using Tanuki.Atlyss.API.Collections;
 
 namespace Tanuki.Atlyss.Network.Providers;
 
@@ -14,6 +15,7 @@ public sealed class SteamLobby
 
     private readonly Steam steamProvider;
     private readonly HashSet<ulong> currentLobbyMembers = [];
+    private readonly ReadOnlyHashSet<ulong> currentLobbyMembersView;
 
     public Action<CSteamID>? OnLobbyChanged;
 
@@ -22,6 +24,7 @@ public sealed class SteamLobby
 
     public CSteamID SteamId => steamId;
     public CSteamID OwnerSteamId => ownerSteamId;
+    public ReadOnlyHashSet<ulong> CurrentLobbyMembers => currentLobbyMembersView;
 
     internal SteamLobby(Steam steamProvider)
     {
@@ -30,6 +33,8 @@ public sealed class SteamLobby
         this.steamProvider.OnLobbyChatUpdate += OnLobbyChatUpdate;
         Game.Patches.SteamLobby.Reset_LobbyQueueParams.OnPostfix += Reset_LobbyQueueParams_OnPostfix;
         Game.Patches.AtlyssNetworkManager.OnStopClient.OnPostfix += OnStopClient_OnPostfix;
+
+        currentLobbyMembersView = new(currentLobbyMembers);
     }
 
     private void OnLobbyChatUpdate(LobbyChatUpdate_t lobbyChatUpdate)
