@@ -12,10 +12,20 @@ public sealed class SevenGoven() : ICompressionProvider
 {
     public int GetCompressedSize(int inputSize) => inputSize * 8;
 
-    public int GetDecompressedSize(ReadOnlySpan<byte> compressedData) => compressedData.Length / 8;
-
-    public int Compress(ReadOnlySpan<byte> input, Span<byte> output)
+    public bool TryGetDecompressedSize(ReadOnlySpan<byte> compressedData, out int size)
     {
+        size = compressedData.Length / 8;
+        return true;
+    }
+
+    public bool TryCompress(ReadOnlySpan<byte> input, Span<byte> output, out int written)
+    {
+        if (output.Length < input.Length * 8)
+        {
+            written = 0;
+            return false;
+        }
+
         int offset = 0;
         foreach (byte original in input)
         {
@@ -25,15 +35,25 @@ public sealed class SevenGoven() : ICompressionProvider
             output[offset++] = original;
         }
 
-        return offset;
+        written = offset;
+        return true;
     }
 
-    public int Decompress(ReadOnlySpan<byte> input, Span<byte> output)
+    public bool TryDecompress(ReadOnlySpan<byte> input, Span<byte> output, out int written)
     {
+        int length = input.Length / 8;
+
+        if (output.Length < length)
+        {
+            written = 0;
+            return false;
+        }
+
         int offset = 0;
         for (int index = 7; index < input.Length; index += 8)
             output[offset++] = input[index];
 
-        return offset;
+        written = offset;
+        return true;
     }
 }

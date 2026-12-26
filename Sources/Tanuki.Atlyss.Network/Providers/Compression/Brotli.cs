@@ -1,100 +1,67 @@
 ﻿using System;
-using System.Buffers;
 using System.Buffers.Binary;
-using System.IO;
 using System.IO.Compression;
 using Tanuki.Atlyss.API.Network.Compression;
 
 namespace Tanuki.Atlyss.Network.Providers.Compression;
 
-/// <summary>
-/// Provides data compression using the Brotli algorithm.
-/// </summary>
-/// <param name="compressionLevel">
-/// Specifies the compression level used by the encoder.
-/// </param>
-/// <param name="maxCompressedDataSize">
-/// Defines the maximum expected size of compressed data.
-/// This value shouldn't be set too high, as reserving a large memory buffer can degrade performance and may be abused in malicious scenarios.
-/// </param>
 [Obsolete("Do not use until the Brotli library provided by Mono has been updated. CVE-2026-111497")]
-public sealed class Brotli(CompressionLevel compressionLevel = CompressionLevel.Fastest, int maxCompressedDataSize = 16384) : ICompressionProvider
+public sealed class Brotli(int quality = 4, int maxDecompressedDataSize = Tanuki.PACKET_UNCOMPRESSED_SIZE_LIMIT) : ICompressionProvider
 {
-    private const int HEADER_SIZE = sizeof(int);
-    private readonly ArrayPool<byte> arrayPool = ArrayPool<byte>.Shared;
+    private const int
+        HEADER_SIZE = sizeof(int),
+        MIN_QUALITY = 0,
+        MAX_QUALITY = 11,
+        WINDOW_BITS = 22;
 
-    private readonly CompressionLevel compressionLevel = compressionLevel;
-    private readonly int maxCompressedDataSize = maxCompressedDataSize;
+    private readonly int quality =
+        quality >= MIN_QUALITY && quality <= MAX_QUALITY ?
+            quality
+            :
+            throw new ArgumentOutOfRangeException(nameof(quality), quality, $"The quality must be between {MIN_QUALITY} and {MAX_QUALITY}.");
 
-    public int GetCompressedSize(int inputSize) => inputSize + (inputSize / 16) + 64;
+    private readonly int maxDecompressedDataSize = maxDecompressedDataSize;
 
-    public int GetDecompressedSize(ReadOnlySpan<byte> compressedData)
+    public int GetCompressedSize(int inputSize) =>
+        HEADER_SIZE + BrotliEncoder.GetMaxCompressedLength(inputSize);
+
+    public bool TryGetDecompressedSize(ReadOnlySpan<byte> compressedData, out int size)
     {
-        if (compressedData.Length < HEADER_SIZE)
-            throw new InvalidOperationException("Compressed data is too short to contain a valid header.");
+        size = 0;
 
-        return (int)BinaryPrimitives.ReadUInt32LittleEndian(compressedData);
+        if (compressedData.Length < HEADER_SIZE)
+            return false;
+
+        size = (int)BinaryPrimitives.ReadUInt32LittleEndian(compressedData);
+
+        return size >= 0 && size <= maxDecompressedDataSize;
     }
 
-    public int Compress(ReadOnlySpan<byte> input, Span<byte> output)
+    public bool TryCompress(ReadOnlySpan<byte> input, Span<byte> output, out int written)
     {
+        written = 0;
+
+        if (output.Length < HEADER_SIZE || !BrotliEncoder.TryCompress(input, output[HEADER_SIZE..], out int compressedLength, quality, WINDOW_BITS))
+            return false;
+
         BinaryPrimitives.WriteUInt32LittleEndian(output[..HEADER_SIZE], (uint)input.Length);
 
-        using MemoryStream memoryStream = new(output[HEADER_SIZE..].ToArray());
-        using (BrotliStream brotliStream = new(memoryStream, compressionLevel, true))
-            brotliStream.Write(input);
-
-        int compressedLength = (int)memoryStream.Position;
-
-        memoryStream.Position = 0;
-        memoryStream.Read(output.Slice(HEADER_SIZE, compressedLength));
-
-        int length = HEADER_SIZE + compressedLength;
-
-        if (length > maxCompressedDataSize)
-            throw new InvalidOperationException("Compressed data exceeds the compressor's maximum allowed size.");
-
-        return length;
+        written = HEADER_SIZE + compressedLength;
+        return true;
     }
 
-    public int Decompress(ReadOnlySpan<byte> input, Span<byte> output)
+    public bool TryDecompress(ReadOnlySpan<byte> input, Span<byte> output, out int written)
     {
-        if (input.Length < HEADER_SIZE)
-            throw new InvalidOperationException("Input data is too short to contain a valid header.");
+        written = 0;
 
-        int originalSize = (int)BinaryPrimitives.ReadUInt32LittleEndian(input);
+        if (!TryGetDecompressedSize(input, out int originalSize) || output.Length < originalSize)
+            return false;
 
-        if (originalSize > maxCompressedDataSize)
-            throw new InvalidOperationException("Original size from header exceeds the maximum allowed compressed size.");
+        if (!BrotliDecoder.TryDecompress(input[HEADER_SIZE..], output[..originalSize], out int decompressedLength) ||
+            decompressedLength != originalSize)
+            return false;
 
-        if (output.Length < originalSize)
-            throw new InvalidOperationException("Output buffer is too small to hold the decompressed data.");
-
-        ReadOnlySpan<byte> compressedData = input[HEADER_SIZE..];
-
-        byte[] buffer = arrayPool.Rent(compressedData.Length);
-        int totalRead = 0;
-        try
-        {
-            compressedData.CopyTo(buffer);
-            using MemoryStream memoryStream = new(buffer, 0, compressedData.Length, writable: false);
-            using BrotliStream brotliStream = new(memoryStream, CompressionMode.Decompress);
-
-            while (totalRead < originalSize)
-            {
-                int read = brotliStream.Read(output[totalRead..]);
-                if (read == 0) break;
-                totalRead += read;
-            }
-
-            if (totalRead != originalSize)
-                throw new InvalidOperationException("Decompressed data size doesn't match the expected original size.");
-
-            return totalRead;
-        }
-        finally
-        {
-            arrayPool.Return(buffer);
-        }
+        written = decompressedLength;
+        return true;
     }
 }

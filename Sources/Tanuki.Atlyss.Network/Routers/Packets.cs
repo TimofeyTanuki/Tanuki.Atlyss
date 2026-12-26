@@ -2,6 +2,7 @@
 using Steamworks;
 using System;
 using System.Buffers.Binary;
+using System.Diagnostics.CodeAnalysis;
 using Tanuki.Atlyss.API.Network.Packets;
 using Tanuki.Atlyss.Network.Services;
 using Tanuki.Atlyss.Network.Types.Packets;
@@ -27,10 +28,12 @@ public sealed class Packets
         this.steamLobbyProvider = steamLobbyProvider;
     }
 
-    private bool CreatePackedPacket<TPacket>(TPacket packet, out PackedPacket packedPacket)
+    private bool CreatePackedPacket<TPacket>(
+        TPacket packet,
+        [NotNullWhen(true)] out PackedPacket? packedPacket)
         where TPacket : Packet, new()
     {
-        packedPacket = default;
+        packedPacket = null;
         Type type = typeof(TPacket);
 
         if (!packetRegistry.PacketDescriptors.TryGetValue(type, out Descriptor descriptor))
@@ -45,22 +48,8 @@ public sealed class Packets
             return false;
         }
 
-        try
-        {
-            packedPacket = packetProcessor.Pack(descriptor, packet);
-        }
-        catch (Exception exception)
-        {
-            manualLogSource.LogError($"Failed to pack packet {type.FullName}.\nException:\n{exception.Message}\nStack trace:\n{exception.StackTrace}");
+        if (!packetProcessor.TryPack(descriptor, packet, out packedPacket))
             return false;
-        }
-
-        if (packedPacket.Length > Tanuki.PACKET_MAX_SIZE)
-        {
-            manualLogSource.LogError($"Packet {type.FullName} exceeds the maximum allowed size of {Tanuki.PACKET_MAX_SIZE} bytes and can't be sent.");
-            packedPacket.Dispose();
-            return false;
-        }
 
         return true;
     }
@@ -68,7 +57,7 @@ public sealed class Packets
     public bool SendPacketToLobbyChat<TPacket>(TPacket packet)
         where TPacket : Packet, new()
     {
-        if (!CreatePackedPacket(packet, out PackedPacket packedPacket))
+        if (!CreatePackedPacket(packet, out PackedPacket? packedPacket))
             return false;
 
         try
@@ -86,7 +75,7 @@ public sealed class Packets
     {
         steamResult = default;
 
-        if (!CreatePackedPacket(packet, out PackedPacket packedPacket))
+        if (!CreatePackedPacket(packet, out PackedPacket? packedPacket))
             return false;
 
         SteamNetworkingIdentity steamNetworkingIdentity = new();

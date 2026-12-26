@@ -41,6 +41,14 @@ public sealed class Tanuki
     /// </remarks>
     public const int PACKET_DATA_MAX_SIZE = PACKET_MAX_SIZE - PACKET_SIGNATURE_SIZE;
 
+    /// <summary>
+    /// The maximum size of an uncompressed packet.
+    /// </summary>
+    /// <remarks>
+    /// Excluding the length of the signature.
+    /// </remarks>
+    public const int PACKET_UNCOMPRESSED_SIZE_LIMIT = PACKET_MAX_SIZE * 16;
+
     private static Tanuki instance = null!;
     private static Action? onInitialized;
 
@@ -98,7 +106,7 @@ public sealed class Tanuki
 
         Types.Tanuki.Services services = new()
         {
-            packetProcessor = new(providers.packets),
+            packetProcessor = new(manualLogSource, providers.packets),
             rateLimiter = null
         };
 

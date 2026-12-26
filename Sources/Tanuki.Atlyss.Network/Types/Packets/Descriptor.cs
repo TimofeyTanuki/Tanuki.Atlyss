@@ -30,16 +30,8 @@ public sealed class Descriptor<TPacket>(ulong signature, ICompressionProvider? c
 
     public override void ProcessPacket(PacketProcessor packetProcessor, CSteamID sender, ReadOnlySpan<byte> packetData)
     {
-        TPacket packet;
-
-        try
-        {
-            packet = packetProcessor.Unpack<TPacket>(this, packetData);
-        }
-        catch
-        {
-            throw;
-        }
+        if (!packetProcessor.TryUnpack(this, packetData, out TPacket? packet))
+            return;
 
         Dispatch(sender, packet);
     }

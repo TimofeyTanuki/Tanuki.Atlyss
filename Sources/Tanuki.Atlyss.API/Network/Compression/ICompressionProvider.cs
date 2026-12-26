@@ -10,11 +10,18 @@ public interface ICompressionProvider
     public int GetCompressedSize(int inputSize);
 
     /// <returns>
-    /// The maximum number of bytes required for decompression.
+    /// Whether <paramref name="compressedData"/> declares a size that is valid and within the allowed limit.
     /// </returns>
-    public int GetDecompressedSize(ReadOnlySpan<byte> compressedData);
+    public bool TryGetDecompressedSize(ReadOnlySpan<byte> compressedData, out int size);
 
-    public int Compress(ReadOnlySpan<byte> input, Span<byte> output);
+    /// <returns>
+    /// Whether the input was compressed into <paramref name="output"/>.
+    /// Size violations aren't failures; exceptions are reserved for invalid provider configuration.
+    /// </returns>
+    public bool TryCompress(ReadOnlySpan<byte> input, Span<byte> output, out int written);
 
-    public int Decompress(ReadOnlySpan<byte> input, Span<byte> output);
+    /// <returns>
+    /// Whether the input was decompressed into <paramref name="output"/>.
+    /// </returns>
+    public bool TryDecompress(ReadOnlySpan<byte> input, Span<byte> output, out int written);
 }
