@@ -1,18 +1,17 @@
 ﻿using Steamworks;
 using System.Collections.Generic;
-using Tanuki.Atlyss.Network.Types;
 using Tanuki.Atlyss.Network.Types.Packets;
 using UnityEngine;
 
 namespace Tanuki.Atlyss.Network.Services;
 
-public sealed class WindowRateLimiter(float window, uint bandwidth) : IRateLimiter
+public sealed class WindowRateLimiter(float window, uint bandwidth) : API.Network.IRateLimiter
 {
     private readonly Dictionary<ulong, RateLimitEntry> entries = [];
 
     private float nextRefresh = 0;
 
-    public void Refresh()
+    public void Tick()
     {
         float time = Time.unscaledTime;
 
@@ -22,25 +21,22 @@ public sealed class WindowRateLimiter(float window, uint bandwidth) : IRateLimit
         nextRefresh = time + window;
     }
 
-    public bool CheckBandwidthOverflow(CSteamID sender, uint usage)
+    public bool AddBandwidth(CSteamID sender, uint usage)
     {
-        if (entries.TryGetValue(sender.m_SteamID, out RateLimitEntry entry))
+        if (!entries.TryGetValue(sender.m_SteamID, out RateLimitEntry rateLimitEntry))
         {
-            if (entry.NextRefresh < nextRefresh)
-            {
-                entry.Usage = 0;
-                entry.NextRefresh = nextRefresh;
-            }
+            rateLimitEntry = new() { NextRefresh = nextRefresh };
+            entries.Add(sender.m_SteamID, rateLimitEntry);
         }
-        else
+        else if (rateLimitEntry.NextRefresh < nextRefresh)
         {
-            entry = new() { NextRefresh = 0 };
-            entries.Add(sender.m_SteamID, entry);
+            rateLimitEntry.Usage = 0;
+            rateLimitEntry.NextRefresh = nextRefresh;
         }
 
-        entry.Usage += usage;
+        rateLimitEntry.Usage += usage;
 
-        return entry.Usage > bandwidth;
+        return rateLimitEntry.Usage <= bandwidth;
     }
 
     public void Reset(ulong sender) => entries.Remove(sender);
