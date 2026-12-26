@@ -11,10 +11,8 @@ public sealed class Network
 {
     private readonly ArrayPool<byte> arrayPool = ArrayPool<byte>.Shared;
 
-    private readonly Steam steamProvider;
-    private readonly Providers.SteamLobby steamLobbyProvider;
+    private readonly CurrentSteamLobby steamActiveLobbyProvider;
     private readonly SteamNetworkingMessagePoller steamNetworkMessagePoller;
-    private readonly Registers.Packets packetRegistry;
     private readonly Types.Tanuki.Services services;
     private readonly Routers.Packets packetRouter;
 
@@ -22,28 +20,22 @@ public sealed class Network
     public SteamNetworkingMessagePoller SteamNetworkMessagesPoller => steamNetworkMessagePoller;
 
     internal Network(
-        Steam steamProvider,
-        Providers.SteamLobby steamLobbyProvider,
+        CurrentSteamLobby steamActiveLobbyProvider,
         SteamNetworkingMessagePoller steamNetworkMessagePoller,
-        Registers.Packets packetRegistry,
         Types.Tanuki.Services services,
         Routers.Packets packetRouter)
     {
-        this.steamProvider = steamProvider;
-        this.steamLobbyProvider = steamLobbyProvider;
+        this.steamActiveLobbyProvider = steamActiveLobbyProvider;
         this.steamNetworkMessagePoller = steamNetworkMessagePoller;
-        this.packetRegistry = packetRegistry;
         this.services = services;
         this.packetRouter = packetRouter;
 
         steamNetworkMessagePoller.OnSteamNetworkingMessageReceived += SteamNetworkMessageHandler;
 
-        steamProvider.OnLobbyChatUpdate += OnLobbyChatUpdate;
-        steamProvider.OnSteamRelayNetworkStatus += OnSteamRelayNetworkStatus;
-        steamProvider.OnSteamNetworkingMessagesSessionRequest += OnSteamNetworkingMessagesSessionRequest;
-        steamProvider.OnLobbyChatMsg += OnLobbyChatMsg;
-
-        steamLobbyProvider.OnLobbyChanged += OnLobbyChanged;
+        steamActiveLobbyProvider.OnLobbyChanged += OnLobbyChanged;
+        steamActiveLobbyProvider.OnLobbyChatUpdate += OnActiveLobbyChatUpdate;
+        steamActiveLobbyProvider.OnSteamNetworkingMessagesSessionRequest += OnSteamNetworkingMessagesSessionRequest;
+        steamActiveLobbyProvider.OnLobbyChatMsg += OnLobbyChatMsg;
     }
 
     private void OnLobbyChanged(CSteamID lobbyId)
@@ -51,14 +43,17 @@ public sealed class Network
         bool isValidLobby = !lobbyId.Equals(CSteamID.Nil);
 
         steamNetworkMessagePoller.enabled = isValidLobby;
+        services.rateLimiter?.Reset();
 
-        if (isValidLobby)
-            services.rateLimiter?.Reset();
+        if (!isValidLobby)
+            return;
+
+        SteamNetworkingUtils.InitRelayNetworkAccess();
     }
 
     private bool AddBandwidth(CSteamID sender, uint usage)
     {
-        if (PreventLobbyOwnerRateLimiting && sender.Equals(steamLobbyProvider.OwnerSteamId))
+        if (PreventLobbyOwnerRateLimiting && sender.Equals(steamActiveLobbyProvider.OwnerSteamId))
             return true;
 
         return services.rateLimiter?.AddBandwidth(sender, usage) ?? true;
@@ -67,12 +62,12 @@ public sealed class Network
     private void OnLobbyChatMsg(LobbyChatMsg_t lobbyChatMsg)
     {
         services.rateLimiter?.Tick();
+
         byte[] buffer = arrayPool.Rent(Tanuki.PACKET_MAX_SIZE);
+        int size = SteamMatchmaking.GetLobbyChatEntry(steamActiveLobbyProvider.SteamId, (int)lobbyChatMsg.m_iChatID, out CSteamID sender, buffer, Tanuki.PACKET_MAX_SIZE, out EChatEntryType _);
 
         try
         {
-            int size = SteamMatchmaking.GetLobbyChatEntry(steamLobbyProvider.SteamId, (int)lobbyChatMsg.m_iChatID, out CSteamID sender, buffer, Tanuki.PACKET_MAX_SIZE, out EChatEntryType _);
-
             if (!AddBandwidth(sender, (uint)size))
                 return;
 
@@ -88,9 +83,6 @@ public sealed class Network
     {
         CSteamID sender = steamNetworkingMessagesSessionRequest.m_identityRemote.GetSteamID();
 
-        if (!steamLobbyProvider.IsLobbyMember(sender))
-            return;
-
         services.rateLimiter?.Tick();
 
         if (!AddBandwidth(sender, 0))
@@ -99,23 +91,11 @@ public sealed class Network
         SteamNetworkingMessages.AcceptSessionWithUser(ref steamNetworkingMessagesSessionRequest.m_identityRemote);
     }
 
-    private void OnSteamRelayNetworkStatus(SteamRelayNetworkStatus_t steamRelayNetworkStatus)
+    private void OnActiveLobbyChatUpdate(LobbyChatUpdate_t lobbyChatUpdate)
     {
-        if (steamRelayNetworkStatus.m_eAvail != ESteamNetworkingAvailability.k_ESteamNetworkingAvailability_Current)
-            return;
-
-        steamProvider.OnSteamRelayNetworkStatus -= OnSteamRelayNetworkStatus;
-        SteamNetworkingUtils.InitRelayNetworkAccess();
-    }
-
-    private void OnLobbyChatUpdate(LobbyChatUpdate_t lobbyChatUpdate)
-    {
-        if (steamLobbyProvider.SteamId.m_SteamID != lobbyChatUpdate.m_ulSteamIDLobby)
-            return;
-
         EChatMemberStateChange state = (EChatMemberStateChange)lobbyChatUpdate.m_rgfChatMemberStateChange;
 
-        if ((state & Providers.SteamLobby.CHAT_MEMBER_STATE_REMOVED_MASK) != 0)
+        if ((state & Constants.Steamworks.CHAT_MEMBER_STATE_REMOVED_MASK) != 0)
             services.rateLimiter?.Reset(lobbyChatUpdate.m_ulSteamIDUserChanged);
     }
 
@@ -123,18 +103,18 @@ public sealed class Network
     {
         CSteamID sender = steamNetworkingMessage.m_identityPeer.GetSteamID();
 
-        if (!steamLobbyProvider.IsLobbyMember(sender))
+        if (!steamActiveLobbyProvider.IsLobbyMember(sender))
         {
             SteamNetworkingMessages.CloseSessionWithUser(ref steamNetworkingMessage.m_identityPeer);
             return;
         }
 
-        services.rateLimiter?.Tick();
-
         int messageSize = steamNetworkingMessage.m_cbSize;
 
-        if (messageSize < Tanuki.PACKET_SIGNATURE_SIZE)
+        if (messageSize < Tanuki.PACKET_SIGNATURE_SIZE || messageSize > Tanuki.PACKET_MAX_SIZE)
             return;
+
+        services.rateLimiter?.Tick();
 
         if (!AddBandwidth(sender, (uint)messageSize))
         {

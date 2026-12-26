@@ -1,6 +1,6 @@
 ﻿namespace Tanuki.Atlyss.Core.Types.Settings;
 
-public sealed class Network
+public sealed class Network : Section
 {
     private ushort steamNetworkMessagePollerBuffer;
     private ENetworkRateLimiter rateLimiter;
@@ -12,9 +12,20 @@ public sealed class Network
     public bool PreventLobbyOwnerRateLimiting { get => preventLobbyOwnerRateLimiting; internal set => preventLobbyOwnerRateLimiting = value; }
     public NetworkWindowRateLimiter WindowRateLimiter { get => windowRateLimiter; internal set => windowRateLimiter = value; }
 
-    internal Network()
+    internal Network(Providers.Settings settingsProvider) : base(settingsProvider)
     {
         rateLimiter = ENetworkRateLimiter.Disabled;
         windowRateLimiter = new();
+    }
+
+    protected override void Refresh()
+    {
+        Configuration.Network networkConfiguration = Configuration.Network;
+
+        RateLimiter = networkConfiguration.RateLimiter.Value;
+        WindowRateLimiter.Window = networkConfiguration.WindowRateLimiter_Window.Value;
+        WindowRateLimiter.Bandwidth = networkConfiguration.WindowRateLimiter_Bandwidth.Value;
+        PreventLobbyOwnerRateLimiting = networkConfiguration.PreventLobbyOwnerRateLimiting.Value;
+        SteamNetworkMessagePollerBuffer = networkConfiguration.SteamNetworkMessagePollerBuffer.Value;
     }
 }

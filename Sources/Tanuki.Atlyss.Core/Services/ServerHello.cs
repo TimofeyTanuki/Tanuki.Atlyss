@@ -7,7 +7,7 @@ public sealed class ServerHello
     private readonly Network.Tanuki network;
     private readonly Network.Routers.Packets packetRouter;
     private readonly Game.Providers.Player playerProvider;
-    private readonly Network.Providers.SteamLobby steamLobbyProvider;
+    private readonly Network.Providers.CurrentSteamLobby steamLobbyProvider;
     private readonly Packets.ServerHello packet = new() { Version = PluginInfo.VERSION };
 
     internal ServerHello(
@@ -18,7 +18,7 @@ public sealed class ServerHello
         this.network = network;
         this.packetRouter = packetRouter;
         this.playerProvider = playerProvider;
-        steamLobbyProvider = network.Providers.SteamLobby;
+        steamLobbyProvider = network.Providers.CurrentSteamLobby;
 
         network.Registers.Packets.Register<Packets.ServerHello>();
         network.Managers.Packets.AddHandler<Packets.ServerHello>(OnServerHelloReceived);

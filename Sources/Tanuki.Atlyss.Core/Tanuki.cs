@@ -79,7 +79,7 @@ public sealed class Tanuki
                 providers.Settings.CommandSection,
                 registers.Commands,
                 providers.Commands,
-                tanukiNetwork.Providers.SteamLobby,
+                tanukiNetwork.Providers.CurrentSteamLobby,
                 tanukiNetwork.Routers.Packets,
                 tanukiGame.Providers.Player
             )

@@ -12,7 +12,7 @@ public sealed class Commands
     private readonly Types.Settings.Commands commandSettings;
     private readonly Registers.Commands commandRegistry;
     private readonly Providers.Commands commandProvider;
-    private readonly Network.Providers.SteamLobby steamLobbyProvider;
+    private readonly Network.Providers.CurrentSteamLobby steamLobbyProvider;
     private readonly Network.Routers.Packets packetRouter;
 
     private readonly Game.Providers.Player playerProvider;
@@ -26,7 +26,7 @@ public sealed class Commands
         Types.Settings.Commands commandSettings,
         Registers.Commands commandRegistry,
         Providers.Commands commandProvider,
-        Network.Providers.SteamLobby steamLobbyProvider,
+        Network.Providers.CurrentSteamLobby steamLobbyProvider,
         Network.Routers.Packets packetRouter,
         Game.Providers.Player playerProvider)
     {

@@ -92,7 +92,7 @@ public sealed class Tanuki
         Types.Tanuki.Providers providers = new()
         {
             steam = steamProvider,
-            steamLobby = new(steamProvider),
+            currentSteamLobby = new(steamProvider),
             packets = new()
         };
 
@@ -104,7 +104,7 @@ public sealed class Tanuki
 
         Types.Tanuki.Routers routers = new()
         {
-            packets = new(manualLogSource, registers.packets, services.packetProcessor, providers.steamLobby)
+            packets = new(manualLogSource, registers.packets, services.packetProcessor, providers.currentSteamLobby)
         };
 
         Components.SteamNetworkingMessagePoller steamNetworkMessagePoller = owner.AddComponent<Components.SteamNetworkingMessagePoller>();
@@ -114,10 +114,8 @@ public sealed class Tanuki
         {
             packets = new(manualLogSource, registers.packets),
             network = new(
-                providers.steam,
-                providers.steamLobby,
+                providers.currentSteamLobby,
                 steamNetworkMessagePoller,
-                registers.packets,
                 services,
                 routers.packets
             )

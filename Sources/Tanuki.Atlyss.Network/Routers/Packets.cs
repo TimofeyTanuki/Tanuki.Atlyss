@@ -13,13 +13,13 @@ public sealed class Packets
     private readonly ManualLogSource manualLogSource;
     private readonly Registers.Packets packetRegistry;
     private readonly PacketProcessor packetProcessor;
-    private readonly Providers.SteamLobby steamLobbyProvider;
+    private readonly Providers.CurrentSteamLobby steamLobbyProvider;
 
     internal Packets(
         ManualLogSource manualLogSource,
         Registers.Packets packetRegistry,
         PacketProcessor packetProcessor,
-        Providers.SteamLobby steamLobbyProvider)
+        Providers.CurrentSteamLobby steamLobbyProvider)
     {
         this.manualLogSource = manualLogSource;
         this.packetRegistry = packetRegistry;

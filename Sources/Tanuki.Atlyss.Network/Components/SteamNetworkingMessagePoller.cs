@@ -1,4 +1,5 @@
-﻿using Steamworks;
+﻿using BepInEx.Logging;
+using Steamworks;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
@@ -86,6 +87,7 @@ public sealed class SteamNetworkingMessagePoller() : MonoBehaviour
             {
                 onSteamNetworkingMessage?.Invoke(steamNetworkingMessage);
             }
+            catch (Exception) { }
             finally
             {
                 SteamNetworkingMessage_t.Release(messagePointer);
