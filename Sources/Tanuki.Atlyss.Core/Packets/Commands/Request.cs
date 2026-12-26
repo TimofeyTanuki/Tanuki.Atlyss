@@ -3,6 +3,7 @@ using System.Buffers.Binary;
 using System.Collections.Generic;
 using System.Text;
 using Tanuki.Atlyss.API.Network.Packets;
+using Tanuki.Atlyss.Shared.Extensions;
 using Tanuki.Atlyss.Shared.Serialization;
 
 namespace Tanuki.Atlyss.Core.Packets.Commands;
@@ -22,7 +23,7 @@ public sealed class Request : Packet
         if (Hash.HasValue)
             size += Network.Tanuki.PACKET_SIGNATURE_SIZE;
         else
-            size += Encoding.GetByteCount(Name) + 1;
+            size += Encoding.GetByteCountWithNullTerminator(Name);
 
         if (Arguments is not null)
         {
@@ -31,7 +32,7 @@ public sealed class Request : Packet
                 if (string.IsNullOrEmpty(argument))
                     continue;
 
-                size += Encoding.GetByteCount(argument) + 1;
+                size += Encoding.GetByteCountWithNullTerminator(argument);
             }
         }
 
@@ -51,7 +52,9 @@ public sealed class Request : Packet
         else
         {
             buffer[offset++] = 0;
-            offset += BinaryString.WriteNullTerminated(buffer[offset..], Name, Encoding);
+
+            if (!string.IsNullOrEmpty(Name))
+                offset += BinaryString.WriteNullTerminated(buffer[offset..], Name, Encoding);
         }
 
         if (Arguments is not null)
@@ -83,21 +86,24 @@ public sealed class Request : Packet
         else
         {
             Hash = null;
-            Name = BinaryString.ReadNullTerminated(data[offset..], Encoding);
-            offset += Name is null ? 0 : Encoding.GetByteCount(Name);
+
+            int nameLength = BinaryString.ReadNullTerminated(data[offset..], Encoding, out string? name);
+
+            Name = name;
+            offset += nameLength;
         }
 
         List<string> arguments = [];
 
         while (offset < data.Length)
         {
-            string? argument = BinaryString.ReadNullTerminated(data[offset..], Encoding);
+            int argumentLength = BinaryString.ReadNullTerminated(data[offset..], Encoding, out string? argument);
 
             if (string.IsNullOrEmpty(argument))
                 break;
 
             arguments.Add(argument);
-            offset += Encoding.GetByteCount(argument) + 1;
+            offset += argumentLength;
         }
 
         Arguments = arguments;

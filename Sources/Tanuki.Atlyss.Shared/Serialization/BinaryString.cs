@@ -5,14 +5,25 @@ namespace Tanuki.Atlyss.Shared.Serialization;
 
 public sealed class BinaryString
 {
-    public static string? ReadNullTerminated(ReadOnlySpan<byte> buffer, Encoding encoding)
+    public static int ReadNullTerminated(ReadOnlySpan<byte> buffer, Encoding encoding, out string? value)
     {
         int length = buffer.IndexOf((byte)0);
 
         if (length < 0)
-            return null;
+        {
+            value = null;
+            return 0;
+        }
 
-        return encoding.GetString(buffer[..length]);
+        value = encoding.GetString(buffer[..length]);
+
+        return length + 1;
+    }
+
+    public static string? ReadNullTerminated(ReadOnlySpan<byte> buffer, Encoding encoding)
+    {
+        ReadNullTerminated(buffer, encoding, out string? value);
+        return value;
     }
 
     public static int WriteNullTerminated(Span<byte> buffer, ReadOnlySpan<char> value, Encoding encoding)
