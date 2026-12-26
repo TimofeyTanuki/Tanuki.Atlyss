@@ -2,7 +2,6 @@
 using Steamworks;
 using System;
 using System.Buffers.Binary;
-using System.Runtime.InteropServices;
 using Tanuki.Atlyss.API.Network.Packets;
 using Tanuki.Atlyss.Network.Services;
 using Tanuki.Atlyss.Network.Types.Packets;
@@ -56,17 +55,30 @@ public sealed class Packets
             return false;
         }
 
+        if (packedPacket.Length > Tanuki.PACKET_MAX_SIZE)
+        {
+            manualLogSource.LogError($"Packet {type.FullName} exceeds the maximum allowed size of {Tanuki.PACKET_MAX_SIZE} bytes and can't be sent.");
+            packedPacket.Dispose();
+            return false;
+        }
+
         return true;
     }
 
-    public void SendPacketToLobbyChat<TPacket>(TPacket packet)
+    public bool SendPacketToLobbyChat<TPacket>(TPacket packet)
         where TPacket : Packet, new()
     {
         if (!CreatePackedPacket(packet, out PackedPacket packedPacket))
-            return;
+            return false;
 
-        SteamMatchmaking.SendLobbyChatMsg(steamLobbyProvider.SteamId, packedPacket.ArraySegment.Array, packedPacket.Length);
-        packedPacket.Dispose();
+        try
+        {
+            return SteamMatchmaking.SendLobbyChatMsg(steamLobbyProvider.SteamId, packedPacket.ArraySegment.Array, packedPacket.Length);
+        }
+        finally
+        {
+            packedPacket.Dispose();
+        }
     }
 
     public bool SendPacketToUser<TPacket>(CSteamID target, TPacket packet, int remoteChannel, out EResult steamResult)
@@ -77,33 +89,23 @@ public sealed class Packets
         if (!CreatePackedPacket(packet, out PackedPacket packedPacket))
             return false;
 
-        if (packedPacket.Length <= Tanuki.PACKET_MAX_SIZE)
+        SteamNetworkingIdentity steamNetworkingIdentity = new();
+        steamNetworkingIdentity.SetSteamID(target);
+
+        try
         {
-            SteamNetworkingIdentity steamNetworkingIdentity = new();
-            steamNetworkingIdentity.SetSteamID(target);
-
-            GCHandle packetBytesHandle = GCHandle.Alloc(packedPacket.ArraySegment.Array, GCHandleType.Pinned);
-
-            try
+            unsafe
             {
-                IntPtr dataPointer = packetBytesHandle.AddrOfPinnedObject();
-                steamResult = SteamNetworkingMessages.SendMessageToUser(ref steamNetworkingIdentity, dataPointer, (uint)packedPacket.Length, 0, remoteChannel);
-            }
-            catch (Exception exception)
-            {
-                manualLogSource.LogError($"An exception occurred while sending packet {packet.GetType().FullName}.\nException:\n{exception.Message}\nStack trace:\n{exception.StackTrace}");
-            }
-            finally
-            {
-                packetBytesHandle.Free();
+                fixed (byte* data = packedPacket.ArraySegment.Array)
+                    steamResult = SteamNetworkingMessages.SendMessageToUser(ref steamNetworkingIdentity, (IntPtr)data, (uint)packedPacket.Length, 0, remoteChannel);
             }
         }
-        else
-            manualLogSource.LogError($"Packet {packet.GetType().FullName} exceeds the maximum allowed size of {Tanuki.PACKET_MAX_SIZE} bytes and can't be sent.");
+        finally
+        {
+            packedPacket.Dispose();
+        }
 
-        packedPacket.Dispose();
-
-        return true;
+        return steamResult == EResult.k_EResultOK;
     }
 
     public bool SendPacketToUser<TPacket>(CSteamID target, TPacket packet, out EResult steamResult)
@@ -116,10 +118,9 @@ public sealed class Packets
 
         ulong signature = BinaryPrimitives.ReadUInt64LittleEndian(data[..Tanuki.PACKET_SIGNATURE_SIZE]);
 
-        if (!packetRegistry.HashMap.TryGetValue(signature, out Type packetType))
+        if (!packetRegistry.HashMap.TryGetValue(signature, out Type packetType) ||
+            !packetRegistry.PacketDescriptors.TryGetValue(packetType, out Descriptor descriptor))
             return;
-
-        Descriptor descriptor = packetRegistry.PacketDescriptors[packetType];
 
         if (descriptor.isMuted)
             return;
@@ -130,7 +131,8 @@ public sealed class Packets
         }
         catch (Exception exception)
         {
-            manualLogSource.LogError($"Failed to process packet {packetType.FullName}.\nException:\n{exception.Message}\nStack trace:\n{exception.StackTrace}");
+            if (Tanuki.Instance.Debug)
+                manualLogSource.LogError($"Failed to process packet {packetType.FullName}.\nException:\n{exception.Message}\nStack trace:\n{exception.StackTrace}");
         }
     }
 }

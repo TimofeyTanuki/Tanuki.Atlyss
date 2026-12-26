@@ -72,13 +72,19 @@ public sealed class Network
         services.rateLimiter?.Refresh();
         byte[] buffer = arrayPool.Rent(Tanuki.PACKET_MAX_SIZE);
 
-        int size = SteamMatchmaking.GetLobbyChatEntry(steamLobbyProvider.SteamId, (int)lobbyChatMsg.m_iChatID, out CSteamID sender, buffer, Tanuki.PACKET_MAX_SIZE, out EChatEntryType _);
+        try
+        {
+            int size = SteamMatchmaking.GetLobbyChatEntry(steamLobbyProvider.SteamId, (int)lobbyChatMsg.m_iChatID, out CSteamID sender, buffer, Tanuki.PACKET_MAX_SIZE, out EChatEntryType _);
 
-        if (CheckBandwidthOverflow(sender, (uint)size))
-            return;
+            if (CheckBandwidthOverflow(sender, (uint)size))
+                return;
 
-        packetRouter.ReceivePacket(sender, buffer.AsSpan(0, size));
-        arrayPool.Return(buffer);
+            packetRouter.ReceivePacket(sender, buffer.AsSpan(0, size));
+        }
+        finally
+        {
+            arrayPool.Return(buffer);
+        }
     }
 
     private void OnSteamNetworkingMessagesSessionRequest(SteamNetworkingMessagesSessionRequest_t steamNetworkingMessagesSessionRequest)
@@ -114,13 +120,18 @@ public sealed class Network
 
         CSteamID sender = steamNetworkingMessage.m_identityPeer.GetSteamID();
 
-        if (CheckBandwidthOverflow(sender, (uint)steamNetworkingMessage.m_cbSize))
+        int messageSize = steamNetworkingMessage.m_cbSize;
+
+        if (messageSize < Tanuki.PACKET_SIGNATURE_SIZE)
+            return;
+
+        if (CheckBandwidthOverflow(sender, (uint)messageSize))
         {
             SteamNetworkingMessages.CloseSessionWithUser(ref steamNetworkingMessage.m_identityPeer);
             return;
         }
 
-        byte[] buffer = arrayPool.Rent(steamNetworkingMessage.m_cbSize);
+        byte[] buffer = arrayPool.Rent(messageSize);
 
         try
         {
@@ -132,17 +143,15 @@ public sealed class Network
                         steamNetworkingMessage.m_pData.ToPointer(),
                         destination,
                         buffer.Length,
-                        steamNetworkingMessage.m_cbSize);
+                        messageSize);
                 }
             }
+
+            packetRouter.ReceivePacket(sender, buffer.AsSpan(0, messageSize));
         }
-        catch
+        finally
         {
             arrayPool.Return(buffer);
-            return;
         }
-
-        packetRouter.ReceivePacket(sender, buffer);
-        arrayPool.Return(buffer);
     }
 }
