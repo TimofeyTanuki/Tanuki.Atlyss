@@ -61,6 +61,9 @@ public sealed class Network
 
     private void OnLobbyChatMsg(LobbyChatMsg_t lobbyChatMsg)
     {
+        if (lobbyChatMsg.m_ulSteamIDUser == SteamUser.GetSteamID().m_SteamID)
+            return;
+
         services.rateLimiter?.Tick();
 
         byte[] buffer = arrayPool.Rent(Tanuki.PACKET_MAX_SIZE);
@@ -111,9 +114,6 @@ public sealed class Network
 
         int messageSize = steamNetworkingMessage.m_cbSize;
 
-        if (messageSize < Tanuki.PACKET_SIGNATURE_SIZE || messageSize > Tanuki.PACKET_MAX_SIZE)
-            return;
-
         services.rateLimiter?.Tick();
 
         if (!AddBandwidth(sender, (uint)messageSize))
@@ -121,6 +121,9 @@ public sealed class Network
             SteamNetworkingMessages.CloseSessionWithUser(ref steamNetworkingMessage.m_identityPeer);
             return;
         }
+
+        if (messageSize < Tanuki.PACKET_SIGNATURE_SIZE || messageSize > Tanuki.PACKET_MAX_SIZE)
+            return;
 
         byte[] buffer = arrayPool.Rent(messageSize);
 
