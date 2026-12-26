@@ -1,4 +1,5 @@
 ﻿using BepInEx.Logging;
+using Steamworks;
 using System;
 using UnityEngine;
 
@@ -17,7 +18,19 @@ public sealed class Tanuki
     public const int STEAM_NETWORKING_MESSAGE_CHANNEL = 130523;
 
     public const int PACKET_SIGNATURE_SIZE = sizeof(ulong);
+    /// <summary>
+    /// Equivalent to the maximum message length that can be sent with <see cref="SteamMatchmaking"/>.
+    /// </summary>
+    /// <remarks>
+    /// <see href="https://partner.steamgames.com/doc/api/isteammatchmaking"/>
+    /// </remarks>
     public const int PACKET_MAX_SIZE = 4096;
+    /// <summary>
+    /// The maximum length of a packet that can be sent.
+    /// </summary>
+    /// <remarks>
+    /// Excludes compression; refers only to the raw length before sending.
+    /// </remarks>
     public const int PACKET_DATA_MAX_SIZE = PACKET_MAX_SIZE - PACKET_SIGNATURE_SIZE;
 
     private static Tanuki instance = null!;
@@ -26,6 +39,7 @@ public sealed class Tanuki
     internal GameObject gameObject = null!;
     internal ManualLogSource manualLogSource = null!;
 
+    private bool debug = false;
     private Types.Tanuki.Registers registers = null!;
     private Types.Tanuki.Providers providers = null!;
     private Types.Tanuki.Managers managers = null!;
@@ -39,6 +53,7 @@ public sealed class Tanuki
     public Types.Tanuki.Managers Managers => managers;
     public Types.Tanuki.Services Services => services;
     public Types.Tanuki.Routers Routers => routers;
+    public bool Debug { get => debug; set => debug = value; }
 
     public static event Action OnInitialized
     {
