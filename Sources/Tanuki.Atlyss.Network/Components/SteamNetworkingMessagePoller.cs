@@ -1,5 +1,4 @@
-﻿using BepInEx.Logging;
-using Steamworks;
+﻿using Steamworks;
 using System;
 using System.Diagnostics.CodeAnalysis;
 using System.Runtime.InteropServices;
