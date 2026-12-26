@@ -1,4 +1,6 @@
-﻿namespace Tanuki.Atlyss.Network.Types.Tanuki;
+﻿using Tanuki.Atlyss.API.Network;
+
+namespace Tanuki.Atlyss.Network.Types.Tanuki;
 
 public sealed class Services
 {
