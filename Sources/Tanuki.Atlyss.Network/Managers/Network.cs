@@ -1,5 +1,4 @@
-﻿using BepInEx.Logging;
-using Steamworks;
+﻿using Steamworks;
 using System;
 using System.Buffers;
 using System.Runtime.InteropServices;
@@ -12,7 +11,6 @@ public sealed class Network
 {
     private readonly ArrayPool<byte> arrayPool = ArrayPool<byte>.Shared;
 
-    private readonly ManualLogSource manualLogSource;
     private readonly Steam steamProvider;
     private readonly Providers.SteamLobby steamLobbyProvider;
     private readonly SteamNetworkingMessagePoller steamNetworkMessagePoller;
@@ -23,7 +21,7 @@ public sealed class Network
     public bool PreventLobbyOwnerRateLimiting;
     public SteamNetworkingMessagePoller SteamNetworkMessagesPoller => steamNetworkMessagePoller;
 
-    internal Network(ManualLogSource manualLogSource,
+    internal Network(
         Steam steamProvider,
         Providers.SteamLobby steamLobbyProvider,
         SteamNetworkingMessagePoller steamNetworkMessagePoller,
@@ -31,7 +29,6 @@ public sealed class Network
         Types.Tanuki.Services services,
         Routers.Packets packetRouter)
     {
-        this.manualLogSource = manualLogSource;
         this.steamProvider = steamProvider;
         this.steamLobbyProvider = steamLobbyProvider;
         this.steamNetworkMessagePoller = steamNetworkMessagePoller;

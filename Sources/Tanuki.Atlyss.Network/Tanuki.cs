@@ -114,7 +114,6 @@ public sealed class Tanuki
         {
             packets = new(manualLogSource, registers.packets),
             network = new(
-                manualLogSource,
                 providers.steam,
                 providers.steamLobby,
                 steamNetworkMessagePoller,
