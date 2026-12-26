@@ -46,7 +46,7 @@ public sealed class Request : Packet
         if (Hash.HasValue)
         {
             buffer[offset++] = 1;
-            BitConverter.TryWriteBytes(buffer.Slice(offset, Network.Tanuki.PACKET_SIGNATURE_SIZE), Hash.Value);
+            BinaryPrimitives.WriteUInt64LittleEndian(buffer.Slice(offset, Network.Tanuki.PACKET_SIGNATURE_SIZE), Hash.Value);
             offset += Network.Tanuki.PACKET_SIGNATURE_SIZE;
         }
         else
