@@ -16,7 +16,7 @@ public sealed class ServerHello : Packet
         Encoding.GetByteCountWithNullTerminator(Version);
 
     public override int Serialize(Span<byte> buffer) =>
-        BinaryString.WriteNullTerminated(buffer, Version.AsSpan(), Encoding);
+        string.IsNullOrEmpty(Version) ? 0 : BinaryString.WriteNullTerminated(buffer, Version.AsSpan(), Encoding);
 
     public override void Deserialize(ReadOnlySpan<byte> buffer) =>
         Version = BinaryString.ReadNullTerminated(buffer, Encoding);
