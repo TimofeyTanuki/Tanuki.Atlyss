@@ -3,12 +3,14 @@ using System.Buffers;
 
 namespace Tanuki.Atlyss.Network.Types.Packets;
 
-public readonly struct PackedPacket : IDisposable
+public sealed class PackedPacket : IDisposable
 {
     private static readonly ArrayPool<byte> arrayPool = ArrayPool<byte>.Shared;
 
     private readonly byte[] buffer;
     private readonly int length;
+
+    private bool disposed = false;
 
     public ArraySegment<byte> ArraySegment => new(buffer, 0, length);
     public ReadOnlySpan<byte> Array => buffer.AsSpan(0, length);
@@ -20,9 +22,13 @@ public readonly struct PackedPacket : IDisposable
         this.length = length;
     }
 
-    public readonly void Dispose()
+    public void Dispose()
     {
-        if (buffer is not null)
-            arrayPool.Return(buffer);
+        if (disposed)
+            return;
+
+        disposed = true;
+
+        arrayPool.Return(buffer);
     }
 }
