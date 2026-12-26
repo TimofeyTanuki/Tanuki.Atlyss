@@ -15,16 +15,24 @@ public sealed class Tanuki
 {
     public const string MODULE_NAME = "Tanuki.Atlyss.Network";
 
+    /// <summary>
+    /// The <see cref="SteamNetworking"/> channel ID used by <see cref="Network"/>.
+    /// </summary>
     public const int STEAM_NETWORKING_MESSAGE_CHANNEL = 130523;
 
-    public const int PACKET_SIGNATURE_SIZE = sizeof(ulong);
     /// <summary>
-    /// Equivalent to the maximum message length that can be sent with <see cref="SteamMatchmaking"/>.
+    /// The fixed length of the packet signature.
+    /// </summary>
+    public const int PACKET_SIGNATURE_SIZE = sizeof(ulong);
+
+    /// <summary>
+    /// Equivalent to the maximum message length that can be sent via <see cref="Steamworks"/>.
     /// </summary>
     /// <remarks>
     /// <see href="https://partner.steamgames.com/doc/api/isteammatchmaking"/>
     /// </remarks>
     public const int PACKET_MAX_SIZE = 4096;
+
     /// <summary>
     /// The maximum length of a packet that can be sent.
     /// </summary>
