@@ -67,7 +67,7 @@ internal sealed class Main : Bases.Plugin
         Providers.Settings settingProvider = Tanuki.Instance.Providers.Settings;
         Types.Settings.Network settingProviderNetworkSection = settingProvider.NetworkSection;
 
-        //Network.Tanuki.Instance.Debug = settingProvider.;
+        Network.Tanuki.Instance.Debug = settingProvider.GeneralSection.Debug;
 
         Network.Managers.Network networkManager = tanukiNetwork.Managers.Network;
         networkManager.PreventLobbyOwnerRateLimiting = settingProviderNetworkSection.PreventLobbyOwnerRateLimiting;

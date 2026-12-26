@@ -7,10 +7,12 @@ namespace Tanuki.Atlyss.Core.Providers;
 
 public sealed class Settings
 {
+    private readonly Types.Settings.General generalSection = new();
     private readonly Types.Settings.Translations translationSection = new();
     private readonly Types.Settings.Commands commandSection = new();
     private readonly Types.Settings.Network networkSection = new();
 
+    public Types.Settings.General GeneralSection => generalSection;
     public Types.Settings.Translations TranslationSection => translationSection;
     public Types.Settings.Commands CommandSection => commandSection;
     public Types.Settings.Network NetworkSection => networkSection;
@@ -63,6 +65,9 @@ public sealed class Settings
         translationSection.PreferredLanguages = [.. languages];
     }
 
+    private void RefreshGeneralSection() =>
+        generalSection.Debug = Configuration.Instance.General.Debug.Value;
+
     private void RefreshCommandsSection()
     {
         commandSection.Prefix = Configuration.Instance.Commands.Prefix.Value;
@@ -85,6 +90,7 @@ public sealed class Settings
 
     internal void Refresh()
     {
+        RefreshGeneralSection();
         RefreshCommandsSection();
         RefreshLanguageSection();
         RefreshNetworkSection();
