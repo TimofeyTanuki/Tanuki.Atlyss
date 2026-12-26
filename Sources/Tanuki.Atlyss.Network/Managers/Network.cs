@@ -56,24 +56,24 @@ public sealed class Network
             services.rateLimiter?.Reset();
     }
 
-    private bool CheckBandwidthOverflow(CSteamID sender, uint usage)
+    private bool AddBandwidth(CSteamID sender, uint usage)
     {
         if (PreventLobbyOwnerRateLimiting && sender.Equals(steamLobbyProvider.OwnerSteamId))
-            return false;
+            return true;
 
-        return services.rateLimiter?.CheckBandwidthOverflow(sender, usage) ?? false;
+        return services.rateLimiter?.AddBandwidth(sender, usage) ?? true;
     }
 
     private void OnLobbyChatMsg(LobbyChatMsg_t lobbyChatMsg)
     {
-        services.rateLimiter?.Refresh();
+        services.rateLimiter?.Tick();
         byte[] buffer = arrayPool.Rent(Tanuki.PACKET_MAX_SIZE);
 
         try
         {
             int size = SteamMatchmaking.GetLobbyChatEntry(steamLobbyProvider.SteamId, (int)lobbyChatMsg.m_iChatID, out CSteamID sender, buffer, Tanuki.PACKET_MAX_SIZE, out EChatEntryType _);
 
-            if (CheckBandwidthOverflow(sender, (uint)size))
+            if (!AddBandwidth(sender, (uint)size))
                 return;
 
             packetRouter.ReceivePacket(sender, buffer.AsSpan(0, size));
@@ -86,9 +86,14 @@ public sealed class Network
 
     private void OnSteamNetworkingMessagesSessionRequest(SteamNetworkingMessagesSessionRequest_t steamNetworkingMessagesSessionRequest)
     {
-        services.rateLimiter?.Refresh();
+        CSteamID sender = steamNetworkingMessagesSessionRequest.m_identityRemote.GetSteamID();
 
-        if (CheckBandwidthOverflow(steamNetworkingMessagesSessionRequest.m_identityRemote.GetSteamID(), 0))
+        if (!steamLobbyProvider.IsLobbyMember(sender))
+            return;
+
+        services.rateLimiter?.Tick();
+
+        if (!AddBandwidth(sender, 0))
             return;
 
         SteamNetworkingMessages.AcceptSessionWithUser(ref steamNetworkingMessagesSessionRequest.m_identityRemote);
@@ -105,24 +110,33 @@ public sealed class Network
 
     private void OnLobbyChatUpdate(LobbyChatUpdate_t lobbyChatUpdate)
     {
+        if (steamLobbyProvider.SteamId.m_SteamID != lobbyChatUpdate.m_ulSteamIDLobby)
+            return;
+
         EChatMemberStateChange state = (EChatMemberStateChange)lobbyChatUpdate.m_rgfChatMemberStateChange;
 
-        if ((state & EChatMemberStateChange.k_EChatMemberStateChangeLeft) != 0)
+        if ((state & Providers.SteamLobby.CHAT_MEMBER_STATE_REMOVED_MASK) != 0)
             services.rateLimiter?.Reset(lobbyChatUpdate.m_ulSteamIDUserChanged);
     }
 
     private void SteamNetworkMessageHandler(SteamNetworkingMessage_t steamNetworkingMessage)
     {
-        services.rateLimiter?.Refresh();
-
         CSteamID sender = steamNetworkingMessage.m_identityPeer.GetSteamID();
+
+        if (!steamLobbyProvider.IsLobbyMember(sender))
+        {
+            SteamNetworkingMessages.CloseSessionWithUser(ref steamNetworkingMessage.m_identityPeer);
+            return;
+        }
+
+        services.rateLimiter?.Tick();
 
         int messageSize = steamNetworkingMessage.m_cbSize;
 
         if (messageSize < Tanuki.PACKET_SIGNATURE_SIZE)
             return;
 
-        if (CheckBandwidthOverflow(sender, (uint)messageSize))
+        if (!AddBandwidth(sender, (uint)messageSize))
         {
             SteamNetworkingMessages.CloseSessionWithUser(ref steamNetworkingMessage.m_identityPeer);
             return;
