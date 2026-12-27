@@ -38,10 +38,10 @@ internal sealed class Network(ConfigFile configFile)
         configFile.Bind(
             SECTION_NAME,
             "WindowRateLimiter_Bandwidth",
-            256000U,
+            1048576U,
             new ConfigDescription(
-                "The maximum amount of data in bytes per window, upon reaching which the connection with the client will be terminated until the next window.",
-                new AcceptableValueRange<uint>(1024U, uint.MaxValue)
+                "The maximum data size per window, after which packets will be dropped until the next window. Low values can cause data transfer problems.",
+                new AcceptableValueRange<uint>(512U, uint.MaxValue)
             )
         );
 
@@ -51,8 +51,8 @@ internal sealed class Network(ConfigFile configFile)
             "WindowRateLimiter_Window",
             1f,
             new ConfigDescription(
-                "The size of the rate limiter window in seconds.",
-                new AcceptableValueRange<float>(0, float.MaxValue)
+                "The length of the rate limiter window in seconds.",
+                new AcceptableValueRange<float>(0.01f, float.MaxValue)
             )
         );
 }

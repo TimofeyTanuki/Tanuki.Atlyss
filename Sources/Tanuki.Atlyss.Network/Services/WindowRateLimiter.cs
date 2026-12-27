@@ -34,7 +34,13 @@ public sealed class WindowRateLimiter(float window, uint bandwidth) : API.Networ
             rateLimitEntry.NextRefresh = nextRefresh;
         }
 
-        rateLimitEntry.Usage += usage;
+        if (usage > uint.MaxValue - rateLimitEntry.Usage)
+        {
+            rateLimitEntry.Usage = uint.MaxValue;
+            return false;
+        }
+        else
+            rateLimitEntry.Usage += usage;
 
         return rateLimitEntry.Usage <= bandwidth;
     }
