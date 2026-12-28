@@ -51,8 +51,8 @@ Prefix = /
 #### Built-in commands
 | Command | Help |
 |-|-|
-| `/help [plugin names separated by spaces]` | Display a list of plugin commands. |
-| `/reload [plugin names separated by spaces]` | Reload the specified plugins. |
+| `/thelp [plugin names separated by spaces]` | Display a list of plugin commands. |
+| `/treload [plugin names separated by spaces]` | Reload the specified plugins. |
 
 ### Translations
 Translation files are stored alongside the plugin configuration files.<br>
