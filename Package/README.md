@@ -1,6 +1,7 @@
 # Tanuki.Atlyss
 Tanuki.Atlyss is a plugin framework for [ATLYSS](https://store.steampowered.com/app/2768430/).<br>
-It runs on [BepInEx](https://github.com/BepInEx/BepInEx), providing a wide variety of tools and simplifying development.
+It runs on [BepInEx](https://github.com/BepInEx/BepInEx), providing a wide variety of tools and simplifying development.<br>
+The information provided below will be useful to both developers and regular users.
 
 ## Features
 
@@ -20,7 +21,7 @@ internal sealed class BrandNewCommand : ICommand
 }
 ```
 Command configurations can be customized on the client side.
-Configuration files can be generated automatically, but it is recommended to use the ones provided with the plugins.<br>
+Configuration files can be generated automatically, but it's recommended to use the ones provided with the plugins.<br>
 Path pattern: `BepInEx/config/{Plugin}/*.commands.json`
 ```json
 {
@@ -34,10 +35,18 @@ Path pattern: `BepInEx/config/{Plugin}/*.commands.json`
   }
 }
 ```
+If command names overlap across different plugins, only the first occurrence is registered. Therefore, it's recommended to use unique names and add alternative names so that the command remains available without changing the plugin's configuration.
+
 Commands can be executed from the in-game chat.<br>
-Arguments are separated by spaces, but mixed quoting can be used.<br>
-> Input `/example 123 "argument with spaces" 456 'argument with other quotes'`<br>
-> Result `["123", "argument with spaces", "456", "argument with other quotes"]`
+Arguments are separated by spaces, but mixed quoting can be used. Quote marks can be escaped using a backslash.<br>
+> Input `/example 123 "argument with spaces" 456 'argument with \'other\' quotes'`<br>
+> Result `["123", "argument with spaces", "456", "argument with 'other' quotes"]`
+
+The command prefix is global. By default, it's `/`, but it can be changed in the [core configuration](#configuration).
+```ini
+[Commands]
+Prefix = /
+```
 
 #### Built-in commands
 | Command | Help |
@@ -54,7 +63,7 @@ Path pattern: `BepInEx/config/{Plugin}/*.translations.json`
   "AnotherTranslationKey": "example"
 }
 ```
-The plugin base first tries to use one of the preferred languages specified in the core configuration. If none of them is available, it falls back to the first available language.
+The plugin base first tries to use one of the preferred languages specified in the [core configuration](#configuration). If none of them is available, it falls back to the first available language.
 Language names should be written in lowercase. It's recommended to always include a `neutral` option.
 ```ini
 [Translations]
@@ -101,7 +110,9 @@ private void SendExamplePackets()
     ExamplePacket examplePacketInstance = new();
 
     NetworkModule.Routers.Packets.SendPacketToLobbyChat(examplePacketInstance);
-    NetworkModule.Routers.Packets.SendPacketToUser(new CSteamID(1), examplePacketInstance, out EResult steamResult);
+
+    CSteamID target = CSteamID.Nil;
+    NetworkModule.Routers.Packets.SendPacketToUser(target, examplePacketInstance, out EResult steamResult);
 }
 
 // Packet handler
