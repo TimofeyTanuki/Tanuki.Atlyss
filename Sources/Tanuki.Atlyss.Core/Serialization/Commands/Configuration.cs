@@ -18,10 +18,10 @@ public sealed class Configuration
 
     public static Configuration CreateFromType(Type type, string restrictedPrefix)
     {
-        Configuration configuration = new()
-        {
-            names = [Utilities.Commands.Name.Normalize(type.FullName, restrictedPrefix)]
-        };
+        Configuration configuration = new();
+        string? commandName = Utilities.Commands.Name.Normalize(Utilities.Commands.Name.GetUnique(type), restrictedPrefix);
+
+        configuration.names = commandName is null ? [] : [commandName];
 
         return configuration;
     }

@@ -3,7 +3,6 @@ using Newtonsoft.Json;
 using System;
 using System.Collections.Generic;
 using System.IO;
-using System.Linq;
 using System.Reflection;
 using Tanuki.Atlyss.API.Core.Commands;
 
@@ -85,41 +84,41 @@ public sealed class Commands
 
     private uint ProcessExistingConfiguration(Dictionary<string, Type> pluginCommands, Dictionary<string, Serialization.Commands.Configuration> commandConfigurations)
     {
-        string[] prefixes = [commandSettings.Prefix, commandSettings.Prefix];
-
         uint changes = 0;
 
-        foreach (string commandConfigurationKey in commandConfigurations.Keys.ToArray())
+        foreach (KeyValuePair<string, Type> pluginCommand in pluginCommands)
         {
-            if (!pluginCommands.TryGetValue(commandConfigurationKey, out Type command))
-                continue;
+            string key = pluginCommand.Key;
+            Type command = pluginCommand.Value;
 
-            pluginCommands.Remove(commandConfigurationKey);
+            if (!commandConfigurations.TryGetValue(key, out Serialization.Commands.Configuration? configuration))
+            {
+                manualLogSource.LogInfo($"Command configuration entry for {key} has been created.");
 
-            Serialization.Commands.Configuration configuration = commandConfigurations[commandConfigurationKey];
-
-            if (configuration is null)
+                configuration = Serialization.Commands.Configuration.CreateFromType(command, commandSettings.Prefix);
+                commandConfigurations.Add(key, configuration);
+                changes++;
+            }
+            else if (configuration is null)
             {
                 manualLogSource.LogInfo($"Command configuration entry for {command.FullName} has been restored.");
 
                 configuration = Serialization.Commands.Configuration.CreateFromType(command, commandSettings.Prefix);
-                commandConfigurations[commandConfigurationKey] = configuration;
+                commandConfigurations[key] = configuration;
+                changes++;
+            }
+
+            if (configuration.names is null)
+            {
+                configuration.names = [];
                 changes++;
             }
             else
             {
-                if (configuration.names is null)
-                {
-                    configuration.names = [];
-                    changes++;
-
-                    continue;
-                }
-
                 for (int nameIndex = configuration.names.Count - 1; nameIndex >= 0; nameIndex--)
                 {
                     string? name = configuration.names[nameIndex];
-                    string normalizedName = Utilities.Commands.Name.Normalize(name, commandSettings.Prefix);
+                    string? normalizedName = Utilities.Commands.Name.Normalize(name, commandSettings.Prefix);
 
                     if (string.IsNullOrEmpty(normalizedName))
                     {
@@ -127,7 +126,6 @@ public sealed class Commands
 
                         configuration.names.RemoveAt(nameIndex);
                         changes++;
-
                         continue;
                     }
 
@@ -154,23 +152,11 @@ public sealed class Commands
 
                     nameMap.Add(normalizedName, command);
                 }
-
-                descriptors[command].configuration = configuration;
             }
 
+            descriptors[command].configuration = configuration;
+
             OnCommandRegistered?.Invoke(command);
-        }
-
-        foreach (KeyValuePair<string, Type> pluginCommand in pluginCommands)
-        {
-            manualLogSource.LogInfo($"Command configuration entry for {pluginCommand.Key} has been created.");
-
-            Serialization.Commands.Configuration newCommandConfiguration = Serialization.Commands.Configuration.CreateFromType(pluginCommand.Value, commandSettings.Prefix);
-            commandConfigurations.Add(pluginCommand.Key, newCommandConfiguration);
-
-            descriptors[pluginCommand.Value].configuration = newCommandConfiguration;
-
-            changes++;
         }
 
         return changes;
