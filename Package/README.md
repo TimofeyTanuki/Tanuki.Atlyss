@@ -129,7 +129,7 @@ public void HandleExamplePacket(CSteamID senderSteamId, ExamplePacket packet) { 
 Examples of usage can be found [here](https://github.com/TimofeyTanuki/Tanuki.Atlyss/tree/main/Examples/).
 
 ## Configuration
-- Core configuration:
+- Core configuration:<br>
   Location: `BepInEx/config/9c00d52e10b8413f9ee4bfde81762442.cfg`
 
 ## Installation
