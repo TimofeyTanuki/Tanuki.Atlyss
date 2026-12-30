@@ -146,7 +146,7 @@ Examples of usage can be found [here](../../tree/main/Examples/).
 
    *The [preconfigured package](https://thunderstore.io/c/atlyss/p/BepInEx/BepInExPack/) is recommended.*
 
-2. Install the [Tanuki.Atlyss](../../releases) files.
+2. Install [Tanuki.Atlyss](../../releases).
 
 ## Anything else?
 - [Contacts](https://tanu.su/)
