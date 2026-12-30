@@ -84,7 +84,7 @@ public sealed class BrandNewPlugin : Tanuki.Atlyss.Core.Bases.Plugin
 Networking is built on Steam Networking and provides a simple way to send data either to everyone in the lobby or to individual clients.
 ```cs
 // JsonObjectPacket<T> provides simple serialization using the JSON format.
-public class ExamplePacket : Tanuki.Atlyss.Network.Bases.JsonObjectPacket<ExamplePacket>
+public sealed class ExamplePacket : Tanuki.Atlyss.Network.Bases.JsonObjectPacket<ExamplePacket>
 {
     public string Text { get; set; } = string.Empty;
     public float Number { get; set; } = 0;
