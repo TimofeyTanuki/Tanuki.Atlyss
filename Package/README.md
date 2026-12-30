@@ -22,7 +22,7 @@ internal sealed class BrandNewCommand : ICommand
 ```
 Command configurations can be customized on the client side.
 Configuration files can be generated automatically, but it's recommended to use the ones provided with the plugins.<br>
-Path pattern: `BepInEx/config/{Plugin}/*.commands.json`
+Path pattern: `BepInEx/config/{plugin}/{locale}.commands.json`
 ```json
 {
   "AssemblyName.Commands.BrandNewCommand": {
@@ -56,7 +56,7 @@ Prefix = /
 
 ### Translations
 Translation files are stored alongside the plugin configuration files.<br>
-Path pattern: `BepInEx/config/{Plugin}/*.translations.json`
+Path pattern: `BepInEx/config/{plugin}/{locale}.translations.json`
 ```json
 {
   "TranslationKey": "Translated string, {0} {1} {2}",
