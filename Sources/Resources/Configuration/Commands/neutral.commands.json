@@ -5,7 +5,7 @@
       "tanuki-help"
     ],
     "Help": "Display a list of plugin commands.",
-    "Syntax": "[names separated by spaces]"
+    "Syntax": "[plugin names separated by spaces]"
   },
   "Tanuki.Atlyss.Core.Commands.Reload": {
     "Names": [
@@ -13,6 +13,6 @@
       "tanuki-reload"
     ],
     "Help": "Reload the specified plugins.",
-    "Syntax": "[names separated by spaces]"
+    "Syntax": "[plugin names separated by spaces]"
   }
 }

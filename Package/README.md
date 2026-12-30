@@ -1,6 +1,6 @@
 # Tanuki.Atlyss
 
-Tanuki.Atlyss is a plugin framework for [ATLYSS](https://store.steampowered.com/app/2768430/).<br>
+Plugin framework for [ATLYSS](https://store.steampowered.com/app/2768430/).<br>
 It runs on [BepInEx](https://github.com/BepInEx/BepInEx), providing a wide variety of tools and simplifying development.<br>
 The information provided below will be useful to both developers and regular users.
 
@@ -130,11 +130,11 @@ public void HandleExamplePacket(CSteamID senderSteamId, ExamplePacket packet) { 
 
 - [Tanuki.Atlyss.Core](https://github.com/TimofeyTanuki/Tanuki.Atlyss/tree/main/Sources/Tanuki.Atlyss.Core) - the main framework implementation.
 
-- [Tanuki.Atlyss.Game](https://github.com/TimofeyTanuki/Tanuki.Atlyss/tree/main/Sources/Tanuki.Atlyss.Game) - game-specific patches, accessors, providers and extensions.
+- [Tanuki.Atlyss.Game](https://github.com/TimofeyTanuki/Tanuki.Atlyss/tree/main/Sources/Tanuki.Atlyss.Game) - game-specific patches, accessors, providers, and extensions.
 
 - [Tanuki.Atlyss.Network](https://github.com/TimofeyTanuki/Tanuki.Atlyss/tree/main/Sources/Tanuki.Atlyss.Network) - network communication and packet processing.
 
-- [Tanuki.Atlyss.Shared](https://github.com/TimofeyTanuki/Tanuki.Atlyss/tree/main/Sources/Tanuki.Atlyss.Shared) - shared utilities, extensions.
+- [Tanuki.Atlyss.Shared](https://github.com/TimofeyTanuki/Tanuki.Atlyss/tree/main/Sources/Tanuki.Atlyss.Shared) - shared utilities and extensions.
 
 Examples of usage can be found [here](https://github.com/TimofeyTanuki/Tanuki.Atlyss/tree/main/Examples/).
 
