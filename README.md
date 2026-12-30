@@ -22,7 +22,7 @@ internal sealed class BrandNewCommand : ICommand
 ```
 Command configurations can be customized on the client side.
 Configuration files can be generated automatically, but it's recommended to use the ones provided with the plugins.<br>
-Path pattern: `BepInEx/config/{plugin}/{locale}.commands.json`
+Location: `BepInEx/config/{plugin}/{locale}.commands.json`
 ```json
 {
   "AssemblyName.Commands.BrandNewCommand": {
@@ -56,7 +56,7 @@ Prefix = /
 
 ### Translations
 Translation files are stored alongside the plugin configuration files.<br>
-Path pattern: `BepInEx/config/{plugin}/{locale}.translations.json`
+Location: `BepInEx/config/{plugin}/{locale}.translations.json`
 ```json
 {
   "TranslationKey": "Translated string, {0} {1} {2}",
@@ -120,10 +120,14 @@ public void HandleExamplePacket(CSteamID senderSteamId, ExamplePacket packet) { 
 ```
 
 ### Other
-- [Tanuki.Atlyss.API](../../tree/main/Sources/Tanuki.Atlyss.API) - public API and contracts;
-- [Tanuki.Atlyss.Core](../../tree/main/Sources/Tanuki.Atlyss.Core) - the main framework implementation;
-- [Tanuki.Atlyss.Game](../../tree/main/Sources/Tanuki.Atlyss.Game) - game-specific patches, accessors, providers and extensions;
-- [Tanuki.Atlyss.Network](../../tree/main/Sources/Tanuki.Atlyss.Network) - network communication and packet processing;
+- [Tanuki.Atlyss.API](../../tree/main/Sources/Tanuki.Atlyss.API) - public API and contracts.
+
+- [Tanuki.Atlyss.Core](../../tree/main/Sources/Tanuki.Atlyss.Core) - the main framework implementation.
+
+- [Tanuki.Atlyss.Game](../../tree/main/Sources/Tanuki.Atlyss.Game) - game-specific patches, accessors, providers and extensions.
+
+- [Tanuki.Atlyss.Network](../../tree/main/Sources/Tanuki.Atlyss.Network) - network communication and packet processing.
+
 - [Tanuki.Atlyss.Shared](../../tree/main/Sources/Tanuki.Atlyss.Shared) - shared utilities, extensions.
 
 Examples of usage can be found [here](../../tree/main/Examples/).
@@ -139,7 +143,9 @@ Examples of usage can be found [here](../../tree/main/Examples/).
 
 ### Manual
 1. Install [BepInEx](https://docs.bepinex.dev/articles/user_guide/installation/index.html).
-   The [preconfigured package](https://thunderstore.io/c/atlyss/p/BepInEx/BepInExPack/) is recommended.
+
+   *The [preconfigured package](https://thunderstore.io/c/atlyss/p/BepInEx/BepInExPack/) is recommended.*
+
 2. Install the [Tanuki.Atlyss](../../releases) files.
 
 ## Anything else?
