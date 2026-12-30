@@ -67,11 +67,11 @@ Location: `BepInEx/config/{plugin}/{locale}.translations.json`
   "AnotherTranslationKey": "example"
 }
 ```
-The plugin base first tries to use one of the preferred languages specified in the [core configuration](#configuration). If none of them is available, it falls back to the first available language.
-Language names should be written in lowercase. It's recommended to always include a `neutral` option.
+The plugin base first tries to use one of the preferred locales specified in the [core configuration](#configuration). If none of them is available, it falls back to the first available locale.
+Locale names should be written in lowercase. It's recommended to always include a `neutral` option.
 ```ini
 [Translations]
-PreferredLanguages = neutral, english, russian
+PreferredLocales = neutral, english, russian
 ```
 Translations can be accessed by inheriting from the base plugin class.
 ```cs

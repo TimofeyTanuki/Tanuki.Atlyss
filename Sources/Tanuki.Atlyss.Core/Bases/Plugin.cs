@@ -32,8 +32,8 @@ public abstract class Plugin : BaseUnityPlugin, IPlugin
     {
         translationSet.Clear();
 
-        string path = Utilities.Translations.LanguageFileSelector.GetPreferredFile(
-            Tanuki.Instance.Providers.Settings.TranslationSection.PreferredLanguageOrder,
+        string path = Utilities.Translations.LocaleFileSelector.GetPreferredFile(
+            Tanuki.Instance.Providers.Settings.TranslationSection.PreferredLocaleOrder,
             configurationDirectory,
             ".translations.json"
         );
@@ -73,8 +73,8 @@ public abstract class Plugin : BaseUnityPlugin, IPlugin
 
         Tanuki.Instance.Registers.Commands.RegisterFromAssembly(
             GetType().Assembly,
-            Utilities.Translations.LanguageFileSelector.GetPreferredFile(
-                Tanuki.Instance.Providers.Settings.TranslationSection.PreferredLanguageOrder,
+            Utilities.Translations.LocaleFileSelector.GetPreferredFile(
+                Tanuki.Instance.Providers.Settings.TranslationSection.PreferredLocaleOrder,
                 configurationDirectory,
                 ".commands.json"
             )

@@ -7,18 +7,18 @@ namespace Tanuki.Atlyss.Core.Types.Settings;
 
 public sealed class Translations(Providers.Settings settingsProvider) : Section(settingsProvider)
 {
-    internal readonly Dictionary<string, byte> preferredLanguageOrder = [with(StringComparer.OrdinalIgnoreCase)];
+    internal readonly Dictionary<string, byte> preferredLocaleOrder = [with(StringComparer.OrdinalIgnoreCase)];
 
-    public string[] PreferredLanguages { get; internal set; } = null!;
-    public IReadOnlyDictionary<string, byte> PreferredLanguageOrder => preferredLanguageOrder;
+    public string[] PreferredLocales { get; internal set; } = null!;
+    public IReadOnlyDictionary<string, byte> PreferredLocaleOrder => preferredLocaleOrder;
 
     protected override void Refresh()
     {
         HashSet<char> invalidCharacters = [.. Path.GetInvalidFileNameChars()];
-        List<string> languages = [];
+        List<string> locales = [];
 
         byte priority = 0;
-        foreach (string rawString in Configuration.Translations.PreferredLanguages.Value.Split(',', StringSplitOptions.RemoveEmptyEntries))
+        foreach (string rawString in Configuration.Translations.PreferredLocales.Value.Split(',', StringSplitOptions.RemoveEmptyEntries))
         {
             Span<char> span = rawString
                 .ToCharArray()
@@ -42,12 +42,12 @@ public sealed class Translations(Providers.Settings settingsProvider) : Section(
             if (span.Length == 0 || (span.Length == 1 && span[0] == '.'))
                 continue;
 
-            string language = span.ToString();
+            string locale = span.ToString();
 
-            if (!preferredLanguageOrder.TryAdd(language, priority))
+            if (!preferredLocaleOrder.TryAdd(locale, priority))
                 continue;
 
-            languages.Add(language);
+            locales.Add(locale);
 
             if (priority == byte.MaxValue)
                 break;
@@ -55,6 +55,6 @@ public sealed class Translations(Providers.Settings settingsProvider) : Section(
             priority++;
         }
 
-        PreferredLanguages = [.. languages];
+        PreferredLocales = [.. locales];
     }
 }

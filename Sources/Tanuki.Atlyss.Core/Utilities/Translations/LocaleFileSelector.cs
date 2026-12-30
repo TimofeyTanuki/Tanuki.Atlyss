@@ -3,11 +3,11 @@ using System.IO;
 
 namespace Tanuki.Atlyss.Core.Utilities.Translations;
 
-public static class LanguageFileSelector
+public static class LocaleFileSelector
 {
-    public const string DEFAULT_LANGUAGE = "neutral";
+    public const string DEFAULT_LOCALE = "neutral";
 
-    public static string? FindPreferredFile(IReadOnlyDictionary<string, byte> preferredLanguages, string directory, string? extension, SearchOption searchOption = SearchOption.AllDirectories)
+    public static string? FindPreferredFile(IReadOnlyDictionary<string, byte> preferredLocales, string directory, string? extension, SearchOption searchOption = SearchOption.AllDirectories)
     {
         if (!Directory.Exists(directory))
             throw new DirectoryNotFoundException($"Directory not found: {directory}");
@@ -35,9 +35,9 @@ public static class LanguageFileSelector
             if (fileName.Length <= extensionLength)
                 continue;
 
-            string fileLanguage = extension is null ? fileName : fileName[..^extensionLength];
+            string fileLocale = extension is null ? fileName : fileName[..^extensionLength];
 
-            if (!preferredLanguages.TryGetValue(fileLanguage, out byte priority))
+            if (!preferredLocales.TryGetValue(fileLocale, out byte priority))
                 continue;
 
             if (bestPriority < priority)
@@ -53,6 +53,6 @@ public static class LanguageFileSelector
         return result;
     }
 
-    public static string GetPreferredFile(IReadOnlyDictionary<string, byte> preferredLanguages, string directory, string? extension, SearchOption searchOption = SearchOption.AllDirectories) =>
-        FindPreferredFile(preferredLanguages, directory, extension, searchOption) ?? Path.Combine(directory, $"{DEFAULT_LANGUAGE}{extension}");
+    public static string GetPreferredFile(IReadOnlyDictionary<string, byte> preferredLocales, string directory, string? extension, SearchOption searchOption = SearchOption.AllDirectories) =>
+        FindPreferredFile(preferredLocales, directory, extension, searchOption) ?? Path.Combine(directory, $"{DEFAULT_LOCALE}{extension}");
 }
