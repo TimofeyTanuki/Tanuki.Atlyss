@@ -1,4 +1,5 @@
 # Tanuki.Atlyss
+
 Tanuki.Atlyss is a plugin framework for [ATLYSS](https://store.steampowered.com/app/2768430/).<br>
 It runs on [BepInEx](https://github.com/BepInEx/BepInEx), providing a wide variety of tools and simplifying development.<br>
 The information provided below will be useful to both developers and regular users.
@@ -6,6 +7,7 @@ The information provided below will be useful to both developers and regular use
 ## Features
 
 ### Commands
+
 Commands can be executed on either the client or the server. Their execution can be restricted using caller policies.<br>
 Server-side commands are processed only by the host and can be executed by players who do not have the plugin installed.
 ```cs
@@ -49,12 +51,14 @@ Prefix = /
 ```
 
 #### Built-in commands
+
 | Command | Help |
 |-|-|
 | `/thelp [plugin names separated by spaces]` | Display a list of plugin commands. |
 | `/treload [plugin names separated by spaces]` | Reload the specified plugins. |
 
 ### Translations
+
 Translation files are stored alongside the plugin configuration files.<br>
 Location: `BepInEx/config/{plugin}/{locale}.translations.json`
 ```json
@@ -81,6 +85,7 @@ public sealed class BrandNewPlugin : Tanuki.Atlyss.Core.Bases.Plugin
 ```
 
 ### Networking
+
 Networking is built on Steam Networking and provides a simple way to send data either to everyone in the lobby or to individual clients.
 ```cs
 // JsonObjectPacket<T> provides simple serialization using the JSON format.
@@ -120,6 +125,7 @@ public void HandleExamplePacket(CSteamID senderSteamId, ExamplePacket packet) { 
 ```
 
 ### Other
+
 - [Tanuki.Atlyss.API](../../tree/main/Sources/Tanuki.Atlyss.API) - public API and contracts.
 
 - [Tanuki.Atlyss.Core](../../tree/main/Sources/Tanuki.Atlyss.Core) - the main framework implementation.
@@ -133,15 +139,18 @@ public void HandleExamplePacket(CSteamID senderSteamId, ExamplePacket packet) { 
 Examples of usage can be found [here](../../tree/main/Examples/).
 
 ## Configuration
+
 - Core configuration:<br>
   Location: `BepInEx/config/9c00d52e10b8413f9ee4bfde81762442.cfg`
 
 ## Installation
 
 ### Automatic
+
 - [Thunderstore package](https://thunderstore.io/c/atlyss/p/Tanuki/Tanuki_Atlyss/)
 
 ### Manual
+
 1. Install [BepInEx](https://docs.bepinex.dev/articles/user_guide/installation/index.html).
 
    *The [preconfigured package](https://thunderstore.io/c/atlyss/p/BepInEx/BepInExPack/) is recommended.*
@@ -149,4 +158,5 @@ Examples of usage can be found [here](../../tree/main/Examples/).
 2. Install [Tanuki.Atlyss](../../releases).
 
 ## Anything else?
+
 - [Contacts](https://tanu.su/)
