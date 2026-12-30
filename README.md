@@ -159,4 +159,4 @@ Examples of usage can be found [here](../../tree/main/Examples/).
 
 ## Anything else?
 
-- [Contacts](https://tanu.su/)
+- [Developer's personal website](https://tanu.su/)
