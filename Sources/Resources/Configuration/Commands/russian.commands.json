@@ -1,18 +1,18 @@
 {
-  "Tanuki.Atlyss.Core.Commands.Reload": {
-    "Names": [
-      "treload",
-      "tanuki-reload"
-    ],
-    "Help": "Перезагрузить указанные плагины.",
-    "Syntax": "[названия через пробел]"
-  },
   "Tanuki.Atlyss.Core.Commands.Help": {
     "Names": [
       "thelp",
       "tanuki-help"
     ],
     "Help": "Отобразить список команд плагинов.",
+    "Syntax": "[названия через пробел]"
+  },
+  "Tanuki.Atlyss.Core.Commands.Reload": {
+    "Names": [
+      "treload",
+      "tanuki-reload"
+    ],
+    "Help": "Перезагрузить указанные плагины.",
     "Syntax": "[названия через пробел]"
   }
 }
